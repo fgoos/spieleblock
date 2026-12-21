@@ -498,8 +498,8 @@ async function kniffelExtreme(t) {
   await t.laden('')
   gleich(
     await t.js('[...document.querySelectorAll(".kachel .name")].map((n, i) => n.textContent + ": " + (__t.staende()[i] ?? "–"))'),
-    ['Kniffel: Runde 1 von 13 · Rot ist dran', 'Kniffel Extreme: Partie beendet · Endstand ansehen', 'Qwixx: –', 'Zähler: –'],
-    'Startmenü: vier Spiele, jedes mit eigenem Stand',
+    ['Kniffel: Runde 1 von 13 · Rot ist dran', 'Kniffel Extreme: Partie beendet · Endstand ansehen', 'Qwixx: –', 'Zähler: –', 'Rundenliste: –'],
+    'Startmenü: fünf Spiele, jedes mit eigenem Stand',
   )
   await t.bild('13-start-drei-spiele')
 }
@@ -654,6 +654,104 @@ async function zaehler(t) {
     await t.js('[...document.querySelectorAll(".aufstellung input")].map(i => i.value)'),
     ['Anna', 'Ben'],
     'Zähler beenden: Aufstellung mit den letzten Namen',
+  )
+}
+
+// ---------------------------------------------------------------------------
+// AP25: Rundenliste
+
+const listeSummen = (t) => t.js('[...document.querySelectorAll("thead th.name .kopfpunkte")].map(p => p.textContent.trim())')
+const listePlaetze = (t) => t.js('[...document.querySelectorAll("thead th.name .kopfplatz")].map(p => p.textContent.replace("Platz", "").trim())')
+const eingabeOffen = (t) => t.js('!!document.querySelector("dialog.zahl-eingabe[open]")')
+const eingabeFuer = (t) => t.js('document.querySelector("dialog.zahl-eingabe[open] .wer")?.textContent ?? null')
+async function listeFeld(t, name, runde) {
+  await t.js(`[...document.querySelectorAll("button.zelle")].find(b => b.getAttribute("aria-label").startsWith(${JSON.stringify(name + ', Runde ' + runde + ':')})).click()`)
+  await warte(60)
+}
+/** Im offenen Ziffernblock einen Wert eintippen und eintragen (negativ über ±). */
+async function listeTippe(t, wert) {
+  for (const z of String(Math.abs(wert))) {
+    await t.js(`[...document.querySelectorAll("dialog.zahl-eingabe[open] .taste")].find(b => b.textContent.trim() === "${z}").click()`)
+  }
+  if (wert < 0) await t.js('document.querySelector("dialog.zahl-eingabe[open] .plusminus").click()')
+  await t.js('document.querySelector("dialog.zahl-eingabe[open] .eintragen").click()')
+  await warte(80)
+}
+// Handrechnung: Anna 12 + 0 − 5 + 30 + 7 = 44 · Ben 8 + 25 + 10 − 3 + 0 = 40 · Cem 20 + 15 + 0 + 4 + 9 = 48
+const LISTE_RUNDEN = [[12, 8, 20], [0, 25, 15], [-5, 10, 0], [30, -3, 4], [7, 0, 9]]
+
+async function rundenliste(t) {
+  await t.laden('#/liste')
+  gleich(await t.js('__t.text(".aufstellung h2")'), 'Wer spielt mit?', 'Rundenliste: dieselbe Aufstellung')
+  await t.js('__t.klicke(".hinzufuegen")')
+  await warte(30)
+  await t.js('__t.tippeNamen(["Anna", "Ben", "Cem"])')
+  await t.js('__t.klicke(".los")')
+  await warte(100)
+  gleich([await listeSummen(t), await t.js('document.querySelectorAll("button.zelle").length')], [['0', '0', '0'], 3], 'eine leere Runde, alle bei 0')
+
+  let springtWeiter = true
+  for (const [r, runde] of LISTE_RUNDEN.entries()) {
+    if (r === 0) await listeFeld(t, 'Anna', 1)
+    else {
+      await t.js('__t.klicke(".neue-runde")')
+      await warte(80)
+    }
+    for (const [s, wert] of runde.entries()) {
+      if ((await eingabeFuer(t)) !== ['Anna', 'Ben', 'Cem'][s]) springtWeiter = false
+      if (r === 2 && s === 0) await t.bild('35-liste-eingabe')
+      await listeTippe(t, wert)
+    }
+    if (await eingabeOffen(t)) springtWeiter = false
+  }
+  gleich(springtWeiter, true, 'Eintragen springt zum nächsten leeren Feld der Runde; neue Runde öffnet das erste Feld')
+  gleich([await listeSummen(t), await listePlaetze(t)], [['44', '40', '48'], ['2.', '3.', '1.']], 'Partie mit 5 Runden = Handrechnung (44 / 40 / 48), Cem vorn')
+
+  await t.js('[...document.querySelectorAll(".wertung button")][1].click()')
+  await warte(40)
+  gleich(await listePlaetze(t), ['2.', '1.', '3.'], '„die wenigsten" gewinnen: Ben vorn')
+
+  await listeFeld(t, 'Anna', 2)
+  await listeTippe(t, 6)
+  gleich([await listeSummen(t), await eingabeOffen(t)], [['50', '40', '48'], false], 'Feld ändern: Anna Runde 2 von 0 auf 6')
+  t.confirmAntwort = true
+  await listeFeld(t, 'Ben', 3)
+  await t.js('document.querySelector("dialog.zahl-eingabe[open] .runde-loeschen").click()')
+  await warte(80)
+  gleich(
+    [await listeSummen(t), await t.js('document.querySelectorAll("button.zelle").length')],
+    [['55', '30', '48'], 12],
+    'Runde 3 gelöscht: ihre Punkte fallen weg, 4 Runden bleiben',
+  )
+  await t.bild('34-liste')
+
+  await t.send('Page.reload')
+  await t.bereit()
+  gleich(
+    [await listeSummen(t), await t.js('[...document.querySelectorAll(".wertung button")][1].getAttribute("aria-pressed")')],
+    [['55', '30', '48'], 'true'],
+    'Rundenliste übersteht Neuladen (Punkte und Wertung)',
+  )
+  await t.laden('')
+  gleich(await t.js('__t.staende()[4]'), 'Runde 4 · Ben vorn', 'Startmenü: „Weiterspielen" zeigt die Rundenliste')
+
+  await t.bildschirm(360, 780)
+  await ladeMit(t, { farbschema: 'hell', textgroesse: 'sehr-gross' }, '#/liste')
+  gleich(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, 'Rundenliste sehr groß auf 360 px: nichts ragt seitlich heraus')
+  gleich(await ragtHeraus(t, '.block td, .block .zelle, .wertung button, .neue-runde'), [], '… Felder und Knöpfe passen')
+  await t.bild('36-liste-sehr-gross-360')
+  await t.js(`localStorage.removeItem(${JSON.stringify(`${APP.speicherPraefix}einstellungen`)}); true`)
+  await t.bildschirm(390, 844)
+  await t.laden('#/liste')
+  await t.send('Page.reload')
+  await t.bereit()
+
+  await t.js('__t.klicke(".beenden")')
+  await warte(80)
+  gleich(
+    await t.js('[...document.querySelectorAll(".aufstellung input")].map(i => i.value)'),
+    ['Anna', 'Ben', 'Cem'],
+    'Liste beenden: Aufstellung mit den letzten Namen',
   )
 }
 
@@ -857,7 +955,7 @@ async function einstellungenTest(t) {
   // Pixel auf einer Leinwand macht daraus Hex.
   const spielZuWenig = []
   for (const schema of ['hell', 'dunkel']) {
-    for (const id of ['k', 'kx', 'zaehler']) {
+    for (const id of ['k', 'kx', 'zaehler', 'liste']) {
       await ladeMit(t, { farbschema: schema }, '#/' + id)
       const v = await t.js(`(() => {
         const p = document.createElement('span'); p.style.color = 'var(--akzent-schrift)'; p.style.backgroundColor = 'var(--akzent)'
@@ -874,7 +972,7 @@ async function einstellungenTest(t) {
       }
     }
   }
-  gleich(spielZuWenig, [], 'Spielfarben Kniffel, Kniffel Extreme und Zähler ≥ 4,5 : 1 in Hell und Dunkel')
+  gleich(spielZuWenig, [], 'Spielfarben Kniffel, Kniffel Extreme, Zähler und Rundenliste ≥ 4,5 : 1 in Hell und Dunkel')
 
   // Bilder zum Anschauen: Startmenü hell und Einstellungen dunkel, je Hauptfarbe
   for (const farbe of HAUPTFARBEN) {
@@ -1034,7 +1132,7 @@ async function kaputteDaten(t) {
   await t.laden('')
   gleich(
     await t.js('__t.staende()'),
-    [null, 'Partie beendet · Endstand ansehen', 'Spielende · -20 Punkte', null],
+    [null, 'Partie beendet · Endstand ansehen', 'Spielende · -20 Punkte', null, null],
     '… Kniffel meldet keine Partie mehr, Kniffel Extreme bleibt unberührt',
   )
 }
@@ -1092,6 +1190,7 @@ try {
   await kniffelExtreme(t)
   await qwixx(t)
   await zaehler(t)
+  await rundenliste(t)
   await anleitungen(t)
   await einstellungenTest(t)
   await kaputteDaten(t)

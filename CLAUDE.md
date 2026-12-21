@@ -59,7 +59,7 @@ src/
   Start.svelte           Startmenü mit Spielkacheln, Zahnrad (Einstellungen) + Versionsanzeige
   Einstellungen.svelte   hell/dunkel, Hauptfarbe (Töne in app.css) und Textgröße; Adresse #/einstellungen
   games/index.ts         Spieleliste (Registry)
-  games/<id>/            ein Ordner pro Spiel (k = Kniffel, kx = Kniffel Extreme, q = Qwixx, zaehler = Zähler)
+  games/<id>/            ein Ordner pro Spiel (k = Kniffel, kx = Kniffel Extreme, q = Qwixx, zaehler = Zähler, liste = Rundenliste)
   games/wurfblock/       gemeinsamer Block für Kniffel-artige Spiele (k, kx):
     regelwerk.ts           Spiel als Regelwerk (Kästchen, erlaubte Werte, Bonus, Chips)
     wurf.ts                Wurf auswerten; erlaubte Werte aus allen verschiedenen Würfen
@@ -74,6 +74,8 @@ src/
                          = regelgeprüft), zustand.svelte.ts, SpielQ.svelte
   games/zaehler/         Zähler (+/− je Spieler, für jedes Spiel): Vorlage für ein Spiel ohne
                          Würfelblock – regeln.ts (rein, mit Speicherformat), zustand, Oberfläche
+  games/liste/           Rundenliste (Punkte je Runde, meiste oder wenigste gewinnen); eigener
+                         Ziffernblock mit ± (ZahlEingabe.svelte), weil die iPhone-Zahlentastatur kein Minus hat
   lib/Aufstellung.svelte „Wer spielt mit?" für alle Spiele mit Namen; lib/spieler.ts: Namen-Regeln
   lib/rangliste.ts       Plätze nach Punkten, Gleichstand teilt den Platz
   lib/speicher.ts        IndexedDB (DB-Name mit App-Präfix), Schlüssel = Spiel-ID

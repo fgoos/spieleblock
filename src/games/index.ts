@@ -11,6 +11,9 @@ import { spielKX } from './kx/zustand.svelte'
 import AnleitungQ from './q/Anleitung.svelte'
 import SpielQ from './q/SpielQ.svelte'
 import { spielQ } from './q/zustand.svelte'
+import AnleitungListe from './liste/Anleitung.svelte'
+import SpielListe from './liste/SpielListe.svelte'
+import { spielListe } from './liste/zustand.svelte'
 import AnleitungZaehler from './zaehler/Anleitung.svelte'
 import SpielZaehler from './zaehler/SpielZaehler.svelte'
 import { spielZaehler } from './zaehler/zustand.svelte'
@@ -78,6 +81,16 @@ export const SPIELE: readonly SpielEintrag[] = [
     komponente: SpielZaehler,
     anleitung: AnleitungZaehler,
     zustand: spielZaehler,
+  },
+  {
+    id: 'liste',
+    name: 'Rundenliste',
+    untertitel: 'Punkte je Runde, z. B. für Rommé oder Skyjo',
+    symbol: 'liste',
+    spielweise: 'Eine Liste für alle',
+    komponente: SpielListe,
+    anleitung: AnleitungListe,
+    zustand: spielListe,
   },
 ]
 

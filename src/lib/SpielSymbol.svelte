@@ -3,7 +3,7 @@
   hier eine eigene Art oder nutzt eine vorhandene.
 -->
 <script lang="ts" module>
-  export type SymbolArt = 'wuerfel5' | 'wuerfel6' | 'reihen' | 'plusminus'
+  export type SymbolArt = 'wuerfel5' | 'wuerfel6' | 'reihen' | 'plusminus' | 'liste'
 </script>
 
 <script lang="ts">
@@ -16,7 +16,12 @@
 </script>
 
 <svg class="symbol" viewBox="0 0 30 30" aria-hidden="true">
-  {#if art === 'plusminus'}
+  {#if art === 'liste'}
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <rect x="3" y="3" width="24" height="24" rx="6" />
+      <path d="M3 11h24M3 19h24M11 3v24" stroke-width="1.6" />
+    </g>
+  {:else if art === 'plusminus'}
     <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <rect x="3" y="3" width="24" height="24" rx="6" />
       <path d="M7 15h7M10.5 11.5v7M17 15h6.5" stroke-width="2.2" />
