@@ -9,6 +9,6 @@ export const APP = {
   farben: {
     thema: '#f2f2f7', // Statusleiste/Browser-UI (= --papier hell)
     hintergrund: '#f2f2f7', // Startbildschirm beim Öffnen
-    icon: '#2f5d50', // Hintergrund der App-Icons
+    icon: '#2b5797', // Hintergrund der App-Icons (= Hauptfarbe Blau, hell)
   },
 } as const
