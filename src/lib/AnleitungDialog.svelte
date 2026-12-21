@@ -61,23 +61,26 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: calc(0.6rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) 0.6rem
+    padding: calc(0.6rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-right)) 0.6rem
       calc(1rem + env(safe-area-inset-left));
-    border-bottom: 1px solid var(--linie);
   }
   h2 {
     margin: 0;
     font-size: 1.1rem;
   }
+  /* Glaspille wie die runden Knöpfe in der Kopfzeile */
   .fertig {
     min-height: 2.75rem;
-    padding: 0 1rem;
-    border: 0;
-    border-radius: 0.7rem;
-    background: var(--tisch);
-    color: var(--auf-tisch);
+    padding: 0 1.1rem;
+    border: 1px solid var(--glas-rand);
+    border-radius: 999px;
+    background: var(--glas);
+    color: var(--tisch);
     font: inherit;
     font-weight: 700;
+  }
+  .fertig:active {
+    background: var(--glas-rand);
   }
   .flaeche {
     /* Bezugsrahmen auch für absolut positionierte Elemente (z. B. .sr-only), sonst wird
@@ -106,18 +109,32 @@
   .flaeche :global(li) {
     margin: 0.2rem 0;
   }
+  /* Tabellen als Karten */
   .flaeche :global(table) {
     width: 100%;
-    border-collapse: collapse;
-    margin: 0.5rem 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0.6rem 0;
+    border-radius: 1.1rem;
+    background: var(--karte);
+    overflow: hidden;
     font-size: 0.95rem;
   }
   .flaeche :global(th),
   .flaeche :global(td) {
-    padding: 0.45rem 0.4rem;
+    padding: 0.55rem 0.5rem;
     border-bottom: 1px solid var(--linie);
     text-align: left;
     vertical-align: top;
+  }
+  .flaeche :global(tr > :first-child) {
+    padding-left: 0.9rem;
+  }
+  .flaeche :global(tr > :last-child) {
+    padding-right: 0.9rem;
+  }
+  .flaeche :global(tbody tr:last-child > *) {
+    border-bottom: 0;
   }
   .flaeche :global(td.zahl),
   .flaeche :global(th.zahl) {

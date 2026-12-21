@@ -169,12 +169,27 @@
     <p class="hinweis" role="status">{hinweis}</p>
   {/if}
 
+  <!-- Schwebende Leiste wie im Kniffel-Block: der Gesamtstand bleibt immer im Bild -->
   <div class="aktionen">
-    <button class="rueckgaengig" disabled={!letzte} onclick={() => spielQ.rueckgaengig()}>
-      Rückgängig
-      {#if letzte}<small>{beschreibe(letzte)}</small>{/if}
-    </button>
-    <button class="neu" onclick={neuePartie}>Neue Partie</button>
+    <p class="stand"><small>Gesamt</small> <strong>{w.gesamt}</strong></p>
+    <div class="knoepfe">
+      <button class="rueckgaengig" disabled={!letzte} onclick={() => spielQ.rueckgaengig()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 14 4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+        </svg>
+        <span class="rueck-text">
+          Rückgängig
+          {#if letzte}<small>{beschreibe(letzte)}</small>{/if}
+        </span>
+      </button>
+      <button class="glasknopf neu" aria-label="Neue Partie" onclick={neuePartie}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+          <path d="M20 4v4.5h-4.5" />
+        </svg>
+      </button>
+    </div>
   </div>
 {/if}
 
@@ -212,11 +227,10 @@
 
   .ende {
     display: grid;
-    gap: 0.4rem;
+    gap: 0.45rem;
     margin: 0.75rem 0 0;
-    padding: 0.9rem 1rem;
-    border: 2px solid var(--tisch);
-    border-radius: 1rem;
+    padding: 1.1rem 1.1rem 1rem;
+    border-radius: 1.375rem;
     background: var(--karte);
   }
   .ende h2 {
@@ -241,7 +255,7 @@
     display: grid;
     gap: 0.2rem;
     padding: 0 0 0.35rem;
-    border-radius: 0.8rem;
+    border-radius: 1.1rem;
     background: var(--hell);
     overflow: hidden;
   }
@@ -342,6 +356,7 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Fehlwürfe und Gesamt als eine Karte */
   .fehlwuerfe {
     display: flex;
     /* bei großer Schrift rutschen Kästchen und Abzug in eine zweite Zeile */
@@ -349,17 +364,17 @@
     align-items: center;
     gap: 0.75rem;
     margin-top: 0.75rem;
-    padding: 0.5rem 0.6rem;
-    border-radius: 0.8rem;
+    padding: 0.6rem 1rem 0.6rem 0.6rem;
+    border-radius: 1.375rem 1.375rem 0 0;
     background: var(--karte);
-    border: 1px solid var(--linie);
+    border-bottom: 1px solid var(--linie);
   }
   .fehlwurf-knopf {
     min-height: 2.75rem;
-    padding: 0 0.9rem;
-    border: 1px solid var(--linie);
-    border-radius: 0.7rem;
-    background: var(--papier);
+    padding: 0 1rem;
+    border: 1px solid var(--glas-rand);
+    border-radius: 999px;
+    background: var(--glas);
     font-weight: 700;
   }
   .fehlwurf-knopf small {
@@ -407,9 +422,9 @@
     align-items: baseline;
     justify-content: flex-end;
     gap: 0.5rem;
-    margin-top: 0.5rem;
-    padding: 0.5rem 0.6rem;
-    border-top: 3px double var(--tinte);
+    padding: 0.6rem 1rem 0.7rem;
+    border-radius: 0 0 1.375rem 1.375rem;
+    background: var(--karte);
   }
   .gesamt .rechnung {
     color: var(--tinte-leise);
@@ -423,51 +438,103 @@
   .hinweis {
     position: fixed;
     left: 50%;
-    bottom: calc(5rem + env(safe-area-inset-bottom));
+    bottom: calc(6rem + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     z-index: 6;
     max-width: calc(100% - 2rem);
     margin: 0;
     padding: 0.6rem 0.9rem;
-    border-radius: 0.8rem;
+    border-radius: 1.2rem;
     background: var(--tinte);
     color: var(--papier);
     font-size: 0.95rem;
     box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
   }
 
+  /* Schwebende Leiste: bleibt unten im Griff */
   .aktionen {
     position: sticky;
-    bottom: 0;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
     z-index: 4;
     display: flex;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-    padding: 0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom));
-    background: var(--papier);
-    border-top: 1px solid var(--linie);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem 0.5rem;
+    margin: 1rem 0 calc(0.75rem + env(safe-area-inset-bottom));
+    padding: 0.45rem 0.45rem 0.45rem 1rem;
+    border: 1px solid var(--glas-rand);
+    border-radius: 1.9rem;
+    background: color-mix(in srgb, var(--karte-hoch) 92%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 0.25rem 1.2rem rgb(0 0 0 / 0.08);
   }
-  .aktionen button,
+  .stand {
+    flex: 1 1 4rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin: 0;
+  }
+  .stand small {
+    font-size: 0.85rem;
+    color: var(--tinte-leise);
+  }
+  .stand strong {
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Rückgängig und Neue Partie brechen nur gemeinsam in eine zweite Zeile um */
+  .knoepfe {
+    flex: 0 1 auto;
+    display: flex;
+    gap: 0.4rem;
+    min-width: 0;
+    margin-left: auto;
+  }
   .ende .haupt {
     min-height: 3rem;
-    border: 1px solid var(--linie);
-    border-radius: 0.8rem;
-    background: var(--karte);
-    font-weight: 700;
-  }
-  .ende .haupt {
-    border-color: var(--tisch);
+    margin-top: 0.3rem;
+    border: 0;
+    border-radius: 999px;
     background: var(--tisch);
     color: var(--auf-tisch);
+    font-weight: 700;
   }
   .rueckgaengig {
-    flex: 1;
-    display: grid;
-    align-content: center;
+    flex: 0 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
     min-width: 0;
-    line-height: 1.2;
+    max-width: 11rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 1rem 0.25rem 0.8rem;
+    border: 1px solid var(--glas-rand);
+    border-radius: 1.4rem;
+    background: var(--glas);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .rueckgaengig svg {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: var(--tisch);
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rueck-text {
+    display: grid;
+    min-width: 0;
+    text-align: left;
   }
   .rueckgaengig small {
+    font-size: 0.78rem;
     font-weight: 400;
     color: var(--tinte-leise);
     overflow: hidden;
@@ -477,8 +544,15 @@
   .rueckgaengig:disabled {
     opacity: 0.45;
   }
+  /* „button { color: inherit }" oben würde die Hauptfarbe des Glasknopfs überschreiben */
   .neu {
-    padding: 0 1rem;
-    color: var(--tinte-leise);
+    color: var(--tisch);
+  }
+  .neu svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 </style>

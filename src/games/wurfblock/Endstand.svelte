@@ -31,23 +31,23 @@
 </section>
 
 <style>
+  /* Karte im Look „Glas & Karten": Rangliste, darunter zwei runde Knöpfe */
   .endstand {
     display: grid;
-    gap: 0.75rem;
-    margin: 1rem 0;
-    padding: 1rem;
-    border: 2px solid var(--akzent);
-    border-radius: 1rem;
+    gap: 0.9rem;
+    margin: 0.75rem 0 0;
+    padding: 1.1rem 1.1rem 1rem;
+    border-radius: 1.375rem;
     background: var(--karte);
     scroll-margin-top: calc(var(--kopf-hoehe) + 0.5rem);
   }
   h2 {
     margin: 0;
     font-size: 1.25rem;
+    font-weight: 700;
   }
   ol {
     display: grid;
-    gap: 0.35rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -57,7 +57,11 @@
     grid-template-columns: 2rem 1fr auto;
     align-items: baseline;
     gap: 0.5rem;
+    padding: 0.55rem 0;
     font-size: 1.05rem;
+  }
+  li + li {
+    border-top: 1px solid var(--linie);
   }
   .sieg {
     font-size: 1.25rem;
@@ -66,6 +70,7 @@
   }
   .platz {
     color: var(--tinte-leise);
+    font-variant-numeric: tabular-nums;
   }
   .sieg .platz {
     color: inherit;
@@ -81,14 +86,18 @@
   }
   .knoepfe {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
+  /* nebeneinander, wenn beide ganz hineinpassen, sonst untereinander */
   button {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 3rem;
-    border: 1px solid var(--linie);
-    border-radius: 0.8rem;
-    background: none;
+    white-space: nowrap;
+    padding: 0 1rem;
+    border: 1px solid var(--glas-rand);
+    border-radius: 999px;
+    background: var(--glas);
     font: inherit;
     font-weight: 700;
     color: inherit;
@@ -97,5 +106,8 @@
     border-color: var(--akzent);
     background: var(--akzent);
     color: #fff;
+  }
+  button:active {
+    transform: scale(0.98);
   }
 </style>

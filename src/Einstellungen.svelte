@@ -86,7 +86,7 @@
 <style>
   .einstellungen {
     display: grid;
-    gap: 1.25rem;
+    gap: 1.6rem;
     padding: 1.25rem 0 calc(1.5rem + env(safe-area-inset-bottom));
   }
   fieldset {
@@ -97,11 +97,12 @@
     border: 0;
     min-width: 0;
   }
+  /* wie die Abschnittstitel im Startmenü */
   legend {
-    padding: 0;
+    padding: 0 0 0 0.25rem;
     margin-bottom: 0.6rem;
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-size: 1.25rem;
+    font-weight: 600;
   }
   .wahl {
     display: grid;
@@ -116,8 +117,8 @@
     gap: 0.4rem;
     min-height: 5.5rem;
     padding: 0.6rem 0.3rem;
-    border: 2px solid var(--linie);
-    border-radius: 0.9rem;
+    border: 2px solid transparent;
+    border-radius: 1.1rem;
     background: var(--karte);
     text-align: center;
     cursor: pointer;
@@ -132,7 +133,24 @@
   }
   .option:has(input:checked) {
     border-color: var(--tisch);
-    background: color-mix(in srgb, var(--tisch) 12%, var(--karte));
+    background: color-mix(in srgb, var(--tisch) 8%, var(--karte));
+  }
+  /* Häkchen oben rechts an der gewählten Option */
+  .option:has(input:checked)::after {
+    content: '✓';
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--tisch);
+    color: var(--auf-tisch);
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1;
   }
   .option:has(input:focus-visible) {
     outline: 3px solid var(--tisch);
@@ -198,7 +216,7 @@
 
   .erklaerung,
   .fuss {
-    margin: 0;
+    margin: 0 0.25rem;
     font-size: 0.9rem;
     color: var(--tinte-leise);
   }

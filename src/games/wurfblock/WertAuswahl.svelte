@@ -92,7 +92,7 @@
     margin: auto auto 0;
     padding: 0;
     border: 0;
-    border-radius: 1.25rem 1.25rem 0 0;
+    border-radius: 1.75rem 1.75rem 0 0;
     background: var(--karte);
     color: inherit;
     box-shadow: 0 -8px 32px rgb(0 0 0 / 0.18);
@@ -103,8 +103,17 @@
   .inhalt {
     display: grid;
     gap: 0.75rem;
-    padding: 1rem calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom))
+    padding: 0.6rem calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom))
       calc(1rem + env(safe-area-inset-left));
+  }
+  /* Griff oben, wie bei Blättern, die von unten kommen */
+  .inhalt::before {
+    content: '';
+    justify-self: center;
+    width: 2.5rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: var(--glas-rand);
   }
   header {
     display: flex;
@@ -155,14 +164,14 @@
   button {
     font: inherit;
     color: inherit;
-    border-radius: 0.8rem;
+    border-radius: 0.9rem;
   }
   .wert {
     display: grid;
     place-content: center;
     min-height: 3.25rem;
-    border: 1px solid var(--linie);
-    background: var(--papier);
+    border: 1px solid transparent;
+    background: var(--glas);
     font-size: 1.3rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -185,7 +194,8 @@
   .streichen {
     flex: 1 1 100%;
     min-height: 3.25rem;
-    border: 1px solid var(--linie);
+    border: 1px solid var(--glas-rand);
+    border-radius: 999px;
     background: none;
     font-weight: 700;
   }

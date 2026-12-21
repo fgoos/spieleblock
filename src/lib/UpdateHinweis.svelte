@@ -23,8 +23,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.9rem;
+    padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+    border-radius: 1.6rem;
     background: var(--tinte);
     color: var(--papier);
     box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
@@ -34,9 +34,10 @@
     flex: 1;
   }
   button {
+    min-height: 2.5rem;
     border: 0;
-    border-radius: 0.6rem;
-    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    padding: 0.5rem 0.95rem;
     font: inherit;
     font-weight: 600;
   }
