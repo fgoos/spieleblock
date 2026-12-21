@@ -85,6 +85,8 @@ src/
   lib/verlauf.ts         fertige Partien + Bestenliste – rein + getestet; .svelte.ts speichert unter
                          „app:verlauf". Spiele melden: Würfelblock/Qwixx bei Spielende (Partie-ID; per
                          Rückgängig wieder offen → zurueckziehen), Zähler/Rundenliste beim Beenden
+  lib/sicherung.ts       Spielerliste + Verlauf als Datei (Formatversion, Prüfung); Einlesen führt
+                         zusammen, ersetzt nie – rein + getestet; Knöpfe in Einstellungen.svelte
   lib/rangliste.ts       Plätze nach Punkten, Gleichstand teilt den Platz
   lib/speicher.ts        IndexedDB (DB-Name mit App-Präfix), Schlüssel = Spiel-ID
   lib/gespeichert.svelte.ts  Wert, der bei jeder Änderung gespeichert wird

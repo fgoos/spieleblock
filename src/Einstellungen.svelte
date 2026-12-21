@@ -13,7 +13,61 @@
     TEXTGROESSEN,
   } from './lib/einstellungen'
   import { einstellungen } from './lib/einstellungen.svelte'
+  import { dateiname, erstelleSicherung, fuehreZusammen, liesSicherung } from './lib/sicherung'
   import { kartei } from './lib/spielerkartei.svelte'
+  import { verlauf } from './lib/verlauf.svelte'
+
+  // Sichern & Wiederherstellen (AP16): Spielerliste + Verlauf als Datei; beim Einlesen zusammenführen.
+  let meldung = $state('')
+  let fehler = $state(false)
+  let dateiwahl: HTMLInputElement
+
+  const zeige = (text: string, istFehler = false) => {
+    meldung = text
+    fehler = istFehler
+  }
+
+  async function sichern() {
+    const jetzt = new Date()
+    const text = JSON.stringify(erstelleSicherung(kartei.spieler, verlauf.eintraege, jetzt))
+    const datei = new File([text], dateiname(jetzt), { type: 'application/json' })
+    // iPhone/Android: Teilen-Menü („In Dateien sichern", AirDrop, Mail); sonst Download
+    if (navigator.canShare?.({ files: [datei] })) {
+      try {
+        await navigator.share({ files: [datei], title: 'Punktsieg-Sicherung' })
+        zeige(`Sicherung erstellt (${datei.name}).`)
+      } catch (e) {
+        if ((e as Error).name !== 'AbortError') zeige('Teilen hat nicht geklappt. Bitte noch einmal versuchen.', true)
+      }
+      return
+    }
+    const adresse = URL.createObjectURL(datei)
+    const link = document.createElement('a')
+    link.href = adresse
+    link.download = datei.name
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(adresse), 10_000)
+    zeige(`Sicherung gespeichert (${datei.name}, meist im Ordner „Downloads").`)
+  }
+
+  async function einlesen() {
+    const datei = dateiwahl.files?.[0]
+    dateiwahl.value = ''
+    if (!datei) return
+    try {
+      const neu = liesSicherung(await datei.text())
+      const z = fuehreZusammen({ spieler: kartei.spieler, verlauf: verlauf.eintraege }, neu)
+      kartei.uebernehme(z.spieler)
+      verlauf.uebernehme(z.verlauf)
+      zeige(
+        z.neueSpieler + z.neuePartien === 0
+          ? 'Nichts Neues: Alles aus der Sicherung war schon da.'
+          : `Eingelesen: ${z.neueSpieler} neue Spieler, ${z.neuePartien} neue Partien.`,
+      )
+    } catch (e) {
+      zeige((e as Error).message, true)
+    }
+  }
 </script>
 
 <div class="einstellungen">
@@ -87,6 +141,29 @@
       Spieler verwalten <span class="anzahl">{kartei.spieler.length}</span>
     </button>
     <p class="erklaerung">Namen, Farben und Symbole der bekannten Spieler.</p>
+  </section>
+
+  <section class="sichern" aria-labelledby="sichern-titel">
+    <h2 id="sichern-titel">Sichern</h2>
+    <div class="knoepfe">
+      <button class="sicherung-speichern" onclick={sichern}>Sicherung speichern</button>
+      <button class="sicherung-einlesen" onclick={() => dateiwahl.click()}>Sicherung einlesen</button>
+    </div>
+    <input
+      bind:this={dateiwahl}
+      class="sr-only datei"
+      type="file"
+      accept="application/json,.json"
+      tabindex="-1"
+      aria-hidden="true"
+      onchange={einlesen}
+    />
+    {#if meldung}<p class="meldung" class:fehler role="status">{meldung}</p>{/if}
+    <p class="erklaerung">
+      Spielerliste und Verlauf liegen nur auf diesem Gerät. Sichere sie ab und zu als Datei, etwa in
+      „Dateien" oder per AirDrop auf ein anderes Handy. Beim Einlesen wird zusammengeführt:
+      Vorhandenes bleibt, Neues kommt dazu.
+    </p>
   </section>
 
   <p class="fuss">Gilt sofort für alle Spiele, nur auf diesem Gerät.</p>
@@ -223,10 +300,12 @@
     line-height: 1;
   }
 
-  .spieler {
+  .spieler,
+  .sichern {
     display: grid;
     gap: 0.6rem;
   }
+  .sichern h2,
   .spieler h2 {
     margin: 0 0 0 0.25rem;
     font-size: 1.25rem;
@@ -245,6 +324,32 @@
     font: inherit;
     font-weight: 600;
     text-align: left;
+  }
+  .knoepfe {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.5rem;
+  }
+  .knoepfe button {
+    min-height: 3.25rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 1.1rem;
+    background: var(--karte);
+    color: var(--tisch);
+    font: inherit;
+    font-weight: 600;
+  }
+  .knoepfe button:active,
+  .spieler-knopf:active {
+    background: var(--glas);
+  }
+  .meldung {
+    margin: 0 0.25rem;
+    font-weight: 600;
+  }
+  .meldung.fehler {
+    color: var(--hinweis-schrift);
   }
   .anzahl {
     color: var(--tinte-leise);

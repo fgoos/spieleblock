@@ -54,6 +54,11 @@ class SpielerkarteiZustand {
   entferne(id: string) {
     this.#daten.setzen(entferne(this.#daten.wert, id))
   }
+
+  /** Ganze Kartei übernehmen (nach dem Einlesen einer Sicherung, schon zusammengeführt). */
+  uebernehme(k: Kartei) {
+    this.#daten.setzen(k)
+  }
 }
 
 export const kartei = new SpielerkarteiZustand()

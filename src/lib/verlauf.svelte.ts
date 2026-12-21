@@ -22,6 +22,11 @@ class VerlaufZustand {
     this.#daten.setzen(trageEin(this.#daten.wert, eintrag, Date.now()))
   }
 
+  /** Ganzen Verlauf übernehmen (nach dem Einlesen einer Sicherung, schon zusammengeführt). */
+  uebernehme(v: Verlauf) {
+    this.#daten.setzen(v)
+  }
+
   /** Partie ist wieder offen (Rückgängig) oder der Eintrag soll weg. */
   zurueckziehen(id: string) {
     const neu = entferne(this.#daten.wert, id)

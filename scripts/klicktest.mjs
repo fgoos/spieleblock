@@ -972,6 +972,72 @@ async function spielverlauf(t) {
   await t.bereit()
 }
 
+// ---------------------------------------------------------------------------
+// AP16: Sichern & Wiederherstellen
+
+/** Teilen-Menü abfangen: die geteilte Datei landet in window.__geteilt. */
+const teilenAbfangen = (t) =>
+  t.js('navigator.canShare = () => true; navigator.share = async (d) => { window.__geteilt = { name: d.files[0].name, text: await d.files[0].text() } }; true')
+/** Eine Datei in „Sicherung einlesen" legen, wie nach der Auswahl im Dateidialog. */
+async function dateiEinlesen(t, text) {
+  await t.js(`(() => { const dt = new DataTransfer(); dt.items.add(new File([${JSON.stringify(text)}], 'sicherung.json', { type: 'application/json' }))
+    const e = document.querySelector('.einstellungen input.datei'); e.files = dt.files; e.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
+  await warte(150)
+  return t.js('__t.text(".einstellungen .meldung")')
+}
+/** Wie ein zweites Handy: Spielerliste und Verlauf aus dem Speicher löschen. */
+const karteiUndVerlaufLoeschen = (t) =>
+  t.js(`new Promise((ok, fehler) => { const r = indexedDB.open(${JSON.stringify(DATENBANK)}); r.onerror = () => fehler(r.error)
+    r.onsuccess = () => { const tx = r.result.transaction('eintraege', 'readwrite'); const a = tx.objectStore('eintraege'); a.delete('app:verlauf'); a.delete('app:spieler')
+      tx.oncomplete = () => { r.result.close(); ok(true) }; tx.onerror = () => fehler(tx.error) } })`)
+
+async function sicherung(t) {
+  await oeffneVerlauf(t, 'Zähler')
+  const vorherZaehler = await bestenlisteZeilen(t)
+  await schliesseVerlauf(t)
+  await t.laden('#/einstellungen')
+  const vorherSpieler = await t.js('__t.text(".spieler-knopf .anzahl")')
+
+  await teilenAbfangen(t)
+  await t.js('__t.klicke(".sicherung-speichern")')
+  await warte(150)
+  const geteilt = await t.js('window.__geteilt')
+  const datei = JSON.parse(geteilt.text)
+  gleich(
+    [/^punktsieg-sicherung-\d{4}-\d{2}-\d{2}\.json$/.test(geteilt.name), datei.art, datei.version, datei.verlauf.length, String(datei.spieler.length)],
+    [true, 'punktsieg-sicherung', 1, 7, vorherSpieler],
+    'Sicherung speichern: Datei mit Datum im Namen, Formatversion, 7 Partien und alle Spieler',
+  )
+  gleich(await t.js('__t.text(".einstellungen .meldung")'), `Sicherung erstellt (${geteilt.name}).`, '… mit Bestätigung')
+
+  await karteiUndVerlaufLoeschen(t)
+  await t.send('Page.reload')
+  await t.bereit()
+  await t.laden('')
+  gleich(await t.js('__t.text(".verlauf-knopf .untertext")'), 'Noch keine fertige Partie', '„Zweites Gerät": Verlauf leer')
+
+  await t.laden('#/einstellungen')
+  gleich(await t.js('__t.text(".spieler-knopf .anzahl")'), '0', '… und Spielerliste leer')
+  gleich(await dateiEinlesen(t, geteilt.text), `Eingelesen: ${vorherSpieler} neue Spieler, 7 neue Partien.`, 'Sicherung einlesen: alles kommt an')
+  gleich(await t.js('__t.text(".spieler-knopf .anzahl")'), vorherSpieler, '… alle Spieler wieder da')
+  await t.js('scrollTo(0, document.documentElement.scrollHeight); true')
+  await warte(100)
+  await t.bild('43-sicherung')
+  await oeffneVerlauf(t, 'Zähler')
+  gleich(await bestenlisteZeilen(t), vorherZaehler, 'Bestenliste nach dem Einlesen identisch')
+  await schliesseVerlauf(t)
+  gleich(await t.js('__t.text(".verlauf-knopf .untertext")'), '7 Partien', '… und alle 7 Partien da')
+
+  await t.laden('#/einstellungen')
+  gleich(await dateiEinlesen(t, geteilt.text), 'Nichts Neues: Alles aus der Sicherung war schon da.', 'Nochmal einlesen: keine doppelten Einträge')
+  gleich(await dateiEinlesen(t, '{"art":"etwas anderes"}'), 'Das ist keine Sicherungsdatei von Punktsieg.', 'Fremde Datei wird mit Meldung abgelehnt')
+
+  await t.send('Page.reload')
+  await t.bereit()
+  await t.laden('')
+  gleich(await t.js('__t.text(".verlauf-knopf .untertext")'), '7 Partien', 'Eingelesener Verlauf übersteht Neuladen')
+}
+
 async function anleitungen(t) {
   await t.laden('#/k')
   await t.js('__t.klicke(".frage")')
@@ -1410,6 +1476,7 @@ try {
   await rundenliste(t)
   await spielerkartei(t)
   await spielverlauf(t)
+  await sicherung(t)
   await anleitungen(t)
   await einstellungenTest(t)
   await kaputteDaten(t)
