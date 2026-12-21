@@ -646,6 +646,161 @@ async function anleitungen(t) {
 }
 
 // ---------------------------------------------------------------------------
+// Einstellungen: Dunkelmodus und Textgröße
+
+const SCHLUESSEL_EINSTELLUNGEN = `${APP.speicherPraefix}einstellungen`
+const schemaIst = (t) => t.js('document.documentElement.dataset.schema')
+const schriftPx = (t) => t.js('parseFloat(getComputedStyle(document.documentElement).fontSize)')
+const gewaehlt = (t) => t.js('[...document.querySelectorAll(".einstellungen input:checked")].map(i => i.value)')
+const handyDunkel = (t, dunkel) =>
+  t.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dunkel ? 'dark' : 'light' }] })
+/** Antippen wie ein Mensch (auf das Feld der Option, nicht auf das unsichtbare Radio). */
+async function tippeOption(t, name, wert) {
+  const r = await t.js(
+    `(() => { const q = document.querySelector('input[name=${name}][value=${wert}]').closest('label').getBoundingClientRect(); return {x: q.x + q.width/2, y: q.y + q.height/2} })()`,
+  )
+  await t.klickBei(r.x, r.y)
+}
+/** Einstellungen direkt in den Speicher legen und neu laden (für Layout-Durchläufe). */
+async function ladeMit(t, einstellungen, hash) {
+  await t.js(`localStorage.setItem(${JSON.stringify(SCHLUESSEL_EINSTELLUNGEN)}, ${JSON.stringify(JSON.stringify(einstellungen))}); true`)
+  await t.laden(hash)
+  await t.send('Page.reload')
+  await t.bereit()
+}
+/** Elemente, deren Inhalt breiter ist als sie selbst (z. B. eine Summe, die aus der Spalte ragt). */
+const ragtHeraus = (t, sel) =>
+  t.js(`[...document.querySelectorAll(${JSON.stringify(sel)})].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim())`)
+
+const NAMEN_8 = ['Rot', 'Blau', 'Grün', 'Gelb', 'Lila', 'Pink', 'Grau', 'Weiß']
+
+/** Neue Kniffel-Partie mit n Spielern; der letzte bekommt eine dreistellige Summe (205). */
+async function kniffelMit(t, n, mitPunkten = true) {
+  t.confirmAntwort = true
+  if (await t.js('!!document.querySelector(".beenden")')) await t.js('__t.klicke(".beenden")')
+  else if (await t.js('!!document.querySelector(".endstand")')) await t.js('__t.klicke(".endstand button", "Andere")')
+  await warte(80)
+  while ((await t.js('document.querySelectorAll(".aufstellung input").length')) > n) {
+    await t.js('[...document.querySelectorAll(".entfernen")].at(-1).click()')
+    await warte(20)
+  }
+  while ((await t.js('document.querySelectorAll(".aufstellung input").length')) < n) {
+    await t.js('__t.klicke(".hinzufuegen")')
+    await warte(20)
+  }
+  await t.js(`__t.tippeNamen(${JSON.stringify(NAMEN_8.slice(0, n))})`)
+  await t.js('__t.klicke(".los")')
+  await warte(80)
+  if (!mitPunkten) return
+  const letzter = NAMEN_8[n - 1]
+  for (const [feld, wert] of [['sechser', 30], ['chance', 30], ['fuenferpasch', 50], ['grosseStrasse', 40], ['kleineStrasse', 30], ['fullHouse', 25]]) {
+    await trageEin(t, letzter, feld, wert)
+  }
+}
+
+async function einstellungenTest(t) {
+  await t.laden('')
+  await t.js('__t.klicke(".zahnrad")')
+  await warte(150)
+  gleich(await t.js('__t.text(".spielkopf h1")'), 'Einstellungen', 'Zahnrad im Startmenü öffnet die Einstellungen')
+  gleich(await gewaehlt(t), ['system', 'normal'], 'Standard: Farben wie Handy, normale Schrift')
+  gleich([await schemaIst(t), await schriftPx(t)], ['hell', 16], '… also hell (Handy ist hell) und 16 px')
+  await t.bild('20-einstellungen')
+
+  await handyDunkel(t, true)
+  await warte(100)
+  gleich(await schemaIst(t), 'dunkel', '„Wie Handy" folgt dem Handy sofort in den Dunkelmodus')
+  gleich(await t.js('getComputedStyle(document.documentElement).backgroundColor'), 'rgb(21, 26, 24)', '… Hintergrund dunkel')
+  gleich(await t.js('document.querySelector("meta[name=theme-color]").content'), '#151a18', '… Statusleiste ebenso')
+  await t.bild('21-einstellungen-dunkel')
+
+  await tippeOption(t, 'farbschema', 'hell')
+  gleich([await gewaehlt(t), await schemaIst(t)], [['hell', 'normal'], 'hell'], 'Hell gilt auch bei dunklem Handy')
+  await tippeOption(t, 'farbschema', 'dunkel')
+  await handyDunkel(t, false)
+  await warte(100)
+  gleich(await schemaIst(t), 'dunkel', 'Dunkel gilt auch bei hellem Handy')
+
+  await tippeOption(t, 'textgroesse', 'gross')
+  gleich(await schriftPx(t), 18, 'Groß: 18 px')
+  await tippeOption(t, 'textgroesse', 'sehr-gross')
+  gleich(await schriftPx(t), 20, 'Sehr groß: 20 px')
+  gleich(await t.js('__t.text(".einstellungen fieldset:nth-of-type(2) .erklaerung")').then((s) => /bis zu 4 Spieler/.test(s)), true, '… Hinweis nennt 4 Spieler nebeneinander')
+  await t.send('Page.reload')
+  await t.bereit()
+  gleich([await gewaehlt(t), await schemaIst(t), await schriftPx(t)], [['dunkel', 'sehr-gross'], 'dunkel', 20], 'Einstellungen überstehen Neuladen')
+  await t.bild('22-einstellungen-sehr-gross')
+  await t.js('__t.klicke(".zurueck")')
+  await warte(150)
+  gleich(await t.js('!!document.querySelector(".kachel")'), true, '„‹ Spiele" führt zurück ins Startmenü')
+  gleich(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, 'Startmenü sehr groß: nichts ragt seitlich heraus')
+  await t.bild('23-start-dunkel-sehr-gross')
+
+  // Jede Textgröße auf einem schmalen Android (360 px): so viele Spieler wie ohne Wischen
+  // erlaubt, mit dreistelliger Summe; einer mehr wird seitlich gewischt.
+  await t.bildschirm(360, 780)
+  for (const [textgroesse, n] of [['normal', 6], ['gross', 5], ['sehr-gross', 4]]) {
+    await ladeMit(t, { farbschema: 'hell', textgroesse }, '#/k')
+    await kniffelMit(t, n)
+    gleich(
+      await t.js('[document.documentElement.scrollWidth <= innerWidth, (b => b.scrollWidth <= b.clientWidth)(document.querySelector(".block"))]'),
+      [true, true],
+      `${textgroesse}, ${n} Spieler auf 360 px: Block passt ohne Wischen`,
+    )
+    gleich(await ragtHeraus(t, '.block td, .block .zelle, .block tbody th'), [], '… keine Zahl und kein Feldname ragt aus seinem Kästchen')
+    if (textgroesse === 'sehr-gross') await t.bild('24-kniffel-sehr-gross-360')
+    await kniffelMit(t, n + 1, false)
+    gleich(
+      await t.js('[document.documentElement.scrollWidth <= innerWidth, (b => b.scrollWidth > b.clientWidth)(document.querySelector(".block"))]'),
+      [true, true],
+      `… ${n + 1} Spieler: Block wird seitlich gewischt, die Seite bleibt fest`,
+    )
+
+    await t.laden('#/q')
+    gleich(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, `${textgroesse}: Qwixx auf 360 px ragt nicht heraus`)
+    gleich(await ragtHeraus(t, '.zahl, .fehlwuerfe, .aktionen button'), [], '… Zahlen, Fehlwürfe und Knöpfe passen')
+    if (textgroesse === 'sehr-gross') await t.bild('25-qwixx-sehr-gross-360')
+  }
+  await t.bildschirm(390, 844)
+
+  // Dunkel in normaler Größe: Bilder zum Anschauen
+  await ladeMit(t, { farbschema: 'dunkel', textgroesse: 'normal' }, '#/k')
+  await kniffelMit(t, 3)
+  await t.bild('26-kniffel-dunkel')
+  await t.js('__t.klickeZelle("Rot", "Dreier")')
+  await warte(80)
+  await t.bild('27-auswahl-dunkel')
+  await t.taste('Escape', 'Escape', 27)
+  await t.js('__t.klicke(".frage")')
+  await warte(150)
+  await t.bild('28-anleitung-dunkel')
+  await t.js('__t.klicke("dialog.anleitung .fertig")')
+
+  // Qwixx: Beispiel der Regel dunkel ansehen, danach den alten Stand (vier Fehlwürfe) wiederherstellen
+  await t.laden('#/q')
+  await t.js('__t.klicke(".neu")')
+  await warte(60)
+  for (const a of Q.BEISPIEL) {
+    if (a.art === 'kreuz') await t.js(`__t.qZelle(${JSON.stringify(FARB_NAME[a.farbe] + ' ' + a.zahl)}).click()`)
+    else await t.js('__t.klicke(".fehlwurf-knopf")')
+    await warte(30)
+  }
+  gleich(await t.js('__t.text(".gesamt strong")'), String(Q.ERWARTET.gesamt), 'Qwixx dunkel: Beispiel ergibt weiter 70')
+  await t.bild('29-qwixx-dunkel')
+  await t.js('__t.klicke(".neu")')
+  await warte(60)
+  for (let i = 0; i < 4; i++) {
+    await t.js('__t.klicke(".fehlwurf-knopf")')
+    await warte(30)
+  }
+
+  await t.js(`localStorage.removeItem(${JSON.stringify(SCHLUESSEL_EINSTELLUNGEN)}); true`)
+  await t.send('Page.reload')
+  await t.bereit()
+  gleich([await schemaIst(t), await schriftPx(t)], ['hell', 16], 'Einstellungen gelöscht: wieder Standard')
+}
+
+// ---------------------------------------------------------------------------
 // AP6: Partie speichern
 
 /** Was auf dem Block steht – zum Vergleich vor und nach Neustarts. */
@@ -789,6 +944,7 @@ try {
   await kniffelExtreme(t)
   await qwixx(t)
   await anleitungen(t)
+  await einstellungenTest(t)
   await kaputteDaten(t)
   await offline(t, vorschau)
 } catch (fehler) {

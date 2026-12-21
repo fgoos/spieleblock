@@ -1,5 +1,7 @@
 import { mount } from 'svelte'
 import './app.css'
+// Farbschema und Textgröße setzen, bevor die App das erste Mal zeichnet.
+import './lib/einstellungen.svelte'
 import App from './App.svelte'
 import { SPIELE } from './games'
 

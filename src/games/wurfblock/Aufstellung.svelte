@@ -126,7 +126,7 @@
     font-size: 1.05rem;
   }
   input:focus {
-    outline: 2px solid var(--akzent);
+    outline: 2px solid var(--akzent-schrift);
     outline-offset: 1px;
   }
   .entfernen {

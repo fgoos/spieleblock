@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leseRoute, spielLink } from '../lib/route'
+import { FESTE_SEITEN, leseRoute, spielLink } from '../lib/route'
 import { findeSpiel, SPIELE } from './index'
 
 describe('Spieleliste', () => {
@@ -15,6 +15,7 @@ describe('Spieleliste', () => {
   it('jede ID taugt als Adresse', () => {
     for (const { id } of SPIELE) {
       expect(id).toMatch(/^[a-z0-9-]+$/)
+      expect(FESTE_SEITEN, `${id} ist schon eine feste Seite`).not.toContain(id)
       expect(leseRoute(spielLink(id))).toEqual({ seite: 'spiel', spielId: id })
     }
   })

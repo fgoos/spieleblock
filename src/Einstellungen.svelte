@@ -1,0 +1,164 @@
+<!--
+  Einstellungen der Darstellung: Farben (wie Handy / hell / dunkel) und Textgröße. Wirken sofort,
+  gelten für alle Spiele und nur auf diesem Gerät (lib/einstellungen.svelte.ts).
+-->
+<script lang="ts">
+  import {
+    FARBSCHEMA_NAME,
+    FARBSCHEMATA,
+    TEXTGROESSE_NAME,
+    TEXTGROESSE_PROZENT,
+    TEXTGROESSEN,
+  } from './lib/einstellungen'
+  import { einstellungen } from './lib/einstellungen.svelte'
+</script>
+
+<div class="einstellungen">
+  <fieldset>
+    <legend>Farben</legend>
+    <div class="wahl">
+      {#each FARBSCHEMATA as schema (schema)}
+        <label class="option">
+          <input
+            type="radio"
+            name="farbschema"
+            value={schema}
+            checked={einstellungen.wert.farbschema === schema}
+            onchange={() => einstellungen.setze({ farbschema: schema })}
+          />
+          <span class="muster schema-{schema}" aria-hidden="true"></span>
+          <span class="name">{FARBSCHEMA_NAME[schema]}</span>
+        </label>
+      {/each}
+    </div>
+    <p class="erklaerung">„Wie Handy" wechselt mit dem Handy zwischen hell und dunkel.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Textgröße</legend>
+    <div class="wahl">
+      {#each TEXTGROESSEN as groesse (groesse)}
+        <label class="option">
+          <input
+            type="radio"
+            name="textgroesse"
+            value={groesse}
+            checked={einstellungen.wert.textgroesse === groesse}
+            onchange={() => einstellungen.setze({ textgroesse: groesse })}
+          />
+          <!-- in festen Pixeln, damit die drei „A" ihren Unterschied zeigen, egal was gewählt ist -->
+          <span class="a" style:font-size="{(TEXTGROESSE_PROZENT[groesse] / 100) * 22}px" aria-hidden="true">A</span>
+          <span class="name">{TEXTGROESSE_NAME[groesse]}</span>
+        </label>
+      {/each}
+    </div>
+    <p class="erklaerung">
+      Alles wächst mit: Schrift, Kästchen und Knöpfe. Beim Kniffel-Block passen so bis zu
+      {einstellungen.spaltenOhneWischen} Spieler nebeneinander, bei mehr wischt man seitlich.
+    </p>
+  </fieldset>
+
+  <p class="fuss">Gilt sofort für alle Spiele, nur auf diesem Gerät.</p>
+</div>
+
+<style>
+  .einstellungen {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.25rem 0 calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  fieldset {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .wahl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+  .option {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.4rem;
+    min-height: 5.5rem;
+    padding: 0.6rem 0.3rem;
+    border: 2px solid var(--linie);
+    border-radius: 0.9rem;
+    background: var(--karte);
+    text-align: center;
+    cursor: pointer;
+  }
+  /* Der echte Radio-Knopf bleibt für Tastatur und Screenreader da, ist aber unsichtbar. */
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .option:has(input:checked) {
+    border-color: var(--tisch);
+    background: color-mix(in srgb, var(--tisch) 12%, var(--karte));
+  }
+  .option:has(input:focus-visible) {
+    outline: 3px solid var(--tisch);
+    outline-offset: 2px;
+  }
+  .option:active {
+    transform: scale(0.97);
+  }
+  .name {
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .option:has(input:checked) .name {
+    font-weight: 800;
+  }
+
+  /* Kleine Farbmuster: halb hell, halb dunkel für „Wie Handy" */
+  .muster {
+    width: 2.2rem;
+    height: 2.2rem;
+    border: 1px solid var(--linie);
+    border-radius: 50%;
+  }
+  .schema-hell {
+    background: #f7f3ea;
+  }
+  .schema-dunkel {
+    background: #151a18;
+  }
+  .schema-system {
+    background: linear-gradient(135deg, #f7f3ea 50%, #151a18 50%);
+  }
+
+  .a {
+    display: grid;
+    place-items: center;
+    height: 2.2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .erklaerung,
+  .fuss {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--tinte-leise);
+  }
+  .fuss {
+    text-align: center;
+  }
+</style>

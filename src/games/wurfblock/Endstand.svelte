@@ -62,7 +62,7 @@
   .sieg {
     font-size: 1.25rem;
     font-weight: 800;
-    color: var(--akzent);
+    color: var(--akzent-schrift);
   }
   .platz {
     color: var(--tinte-leise);

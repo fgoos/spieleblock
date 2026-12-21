@@ -7,6 +7,7 @@
   import Endstand from './Endstand.svelte'
   import { istChipSchritt, type Spielstand } from './partie'
   import type { Eintraege } from './regelwerk'
+  import { einstellungen } from '../../lib/einstellungen.svelte'
   import WertAuswahl from './WertAuswahl.svelte'
   import type { WurfblockZustand } from './zustand.svelte'
 
@@ -19,8 +20,10 @@
   const fertig = $derived(logik.istPartieFertig(partie))
   const letzter = $derived(stand.verlauf.at(-1))
   const mitChips = $derived(rw.chips > 0)
-  /** Ab 7 Spielern passt der Block nicht mehr auf ein Handy: dann seitlich wischen. */
-  const breit = $derived(partie.spieler.length > 6)
+  /** Mehr Spieler passen nicht nebeneinander aufs Handy (bei normaler Schrift 6): dann seitlich wischen. */
+  const breit = $derived(partie.spieler.length > einstellungen.spaltenOhneWischen)
+  /** Wird es eng (normale Schrift: ab 5 Spielern), rückt die Spalte mit den Feldnamen zusammen. */
+  const eng = $derived(partie.spieler.length > einstellungen.spaltenOhneWischen - 2)
 
   let auswahl = $state<{ spieler: number; feld: string } | null>(null)
 
@@ -69,7 +72,7 @@
   class:breit
   class:mit-chips={mitChips}
   style:--spalten={partie.spieler.length}
-  style:--feldspalte={partie.spieler.length > 4 ? '6.5rem' : '7.5rem'}
+  style:--feldspalte={eng ? '6.5rem' : '7.5rem'}
 >
   <table>
     <caption class="sr-only">Spielblock</caption>
@@ -189,10 +192,10 @@
   .chip-knopf {
     min-height: 2.75rem;
     padding: 0.3rem 0.9rem;
-    border: 2px solid var(--akzent);
+    border: 2px solid var(--akzent-schrift);
     border-radius: 999px;
     background: var(--karte);
-    color: var(--akzent);
+    color: var(--akzent-schrift);
     font: inherit;
     font-weight: 700;
   }
@@ -209,14 +212,15 @@
     transform: scale(0.97);
   }
   .dran-zeile strong {
-    color: var(--akzent);
+    color: var(--akzent-schrift);
   }
 
   .block {
     margin: 0.5rem 0 0;
   }
-  /* Bis 6 Spieler teilen sich die Spalten die Breite (auch auf 360-px-Handys ohne Wischen).
-     Ab 7 wird der Block seitlich gewischt; die Feldnamen bleiben links stehen. */
+  /* Bis zur Grenze je Textgröße (lib/einstellungen.ts) teilen sich die Spalten die Breite, auch
+     auf 360-px-Handys ohne Wischen. Darüber wird der Block seitlich gewischt; die Feldnamen
+     bleiben links stehen. */
   .block.breit {
     overflow-x: auto;
   }
@@ -239,7 +243,7 @@
     border-left: 1px solid var(--linie);
   }
 
-  /* Spaltenköpfe bleiben unter der Kopfzeile stehen (bis 6 Spieler, solange nichts seitlich scrollt). */
+  /* Spaltenköpfe bleiben unter der Kopfzeile stehen, solange nichts seitlich scrollt. */
   thead th {
     position: sticky;
     top: var(--kopf-hoehe);

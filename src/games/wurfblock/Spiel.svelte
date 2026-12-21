@@ -35,12 +35,12 @@
 </div>
 
 <style>
-  .warnung {
-    margin: 0.75rem 0 0;
-    padding: 0.6rem 0.8rem;
-    border-radius: 0.75rem;
-    background: #fff3cd;
-    color: #5c4400;
-    font-size: 0.9rem;
+  /* Akzent als Schrift auf Papier/Karte: im Dunkeln aufgehellt, sonst zu wenig Kontrast.
+     Flächen in --akzent (mit weißer Schrift) bleiben in beiden Schemata gleich. */
+  .spiel {
+    --akzent-schrift: var(--akzent);
+  }
+  :global([data-schema='dunkel']) .spiel {
+    --akzent-schrift: color-mix(in srgb, var(--akzent), white 40%);
   }
 </style>

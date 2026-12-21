@@ -21,13 +21,7 @@
   } from './regeln'
   import { spielQ } from './zustand.svelte'
 
-  /** Eigene Farbtöne: Band, Schrift (gut lesbar auf Hell), heller Hintergrund. */
-  const TON: Record<Farbe, { band: string; kopf: string; schrift: string; hell: string }> = {
-    rot: { band: '#d84a4a', kopf: '#fff', schrift: '#b3302f', hell: '#fbe9e7' },
-    gelb: { band: '#e3b62f', kopf: '#3a2e00', schrift: '#8a6a00', hell: '#fdf5d9' },
-    gruen: { band: '#3f9a5a', kopf: '#fff', schrift: '#2c7643', hell: '#e4f3e8' },
-    blau: { band: '#3a72c4', kopf: '#fff', schrift: '#2b5aa0', hell: '#e5edf9' },
-  }
+  // Die Farbtöne der Reihen stehen unten im <style> (Klasse = Farbe), mit eigenen Werten für Dunkel.
 
   const block = $derived(spielQ.block)
   const w = $derived(wertung(block))
@@ -103,14 +97,7 @@
   <div class="spalten">
     {#each FARBEN as farbe (farbe)}
       {@const reihe = block.reihen[farbe]}
-      <div
-        class="spalte"
-        class:zu={reihe.geschlossen !== null}
-        style:--band={TON[farbe].band}
-        style:--kopfschrift={TON[farbe].kopf}
-        style:--schrift={TON[farbe].schrift}
-        style:--hell={TON[farbe].hell}
-      >
+      <div class="spalte {farbe}" class:zu={reihe.geschlossen !== null}>
         <div class="kopf">{FARB_NAME[farbe]}</div>
         {#each ZAHLEN[farbe] as zahl, i (zahl)}
           {@const kreuz = reihe.kreuze.includes(zahl)}
@@ -192,13 +179,35 @@
 {/if}
 
 <style>
-  .warnung {
-    margin: 0.75rem 0 0;
-    padding: 0.6rem 0.8rem;
-    border-radius: 0.75rem;
-    background: #fff3cd;
-    color: #5c4400;
-    font-size: 0.9rem;
+  /* Eigene Farbtöne je Reihe: Band, Schrift auf dem Band, Zahlen (gut lesbar), Hintergrund. */
+  .rot {
+    --band: #d84a4a;
+    --kopfschrift: #fff;
+    --schrift: #b3302f;
+    --hell: #fbe9e7;
+  }
+  .gelb {
+    --band: #e3b62f;
+    --kopfschrift: #3a2e00;
+    --schrift: #8a6a00;
+    --hell: #fdf5d9;
+  }
+  .gruen {
+    --band: #3f9a5a;
+    --kopfschrift: #fff;
+    --schrift: #2c7643;
+    --hell: #e4f3e8;
+  }
+  .blau {
+    --band: #3a72c4;
+    --kopfschrift: #fff;
+    --schrift: #2b5aa0;
+    --hell: #e5edf9;
+  }
+  /* Dunkel: Band bleibt, Zahlen aufgehellt (≥ 5,5 : 1), Hintergrund nur leicht getönt. */
+  :global([data-schema='dunkel']) .spalte {
+    --schrift: color-mix(in srgb, var(--band), white 30%);
+    --hell: color-mix(in srgb, var(--band) 18%, var(--papier));
   }
 
   .ende {
@@ -335,6 +344,8 @@
 
   .fehlwuerfe {
     display: flex;
+    /* bei großer Schrift rutschen Kästchen und Abzug in eine zweite Zeile */
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
     margin-top: 0.75rem;
@@ -447,7 +458,7 @@
   .ende .haupt {
     border-color: var(--tisch);
     background: var(--tisch);
-    color: #fff;
+    color: var(--auf-tisch);
   }
   .rueckgaengig {
     flex: 1;

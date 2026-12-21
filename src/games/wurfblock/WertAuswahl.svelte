@@ -98,7 +98,7 @@
     box-shadow: 0 -8px 32px rgb(0 0 0 / 0.18);
   }
   dialog::backdrop {
-    background: rgb(31 42 39 / 0.45);
+    background: var(--schleier);
   }
   .inhalt {
     display: grid;

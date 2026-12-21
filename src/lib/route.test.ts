@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leseRoute, spielLink } from './route'
+import { EINSTELLUNGEN_LINK, leseRoute, spielLink } from './route'
 
 describe('leseRoute', () => {
   it('leere Adresse und "#/" führen zum Startmenü', () => {
@@ -20,5 +20,10 @@ describe('leseRoute', () => {
 
   it('spielLink und leseRoute passen zusammen', () => {
     expect(leseRoute(spielLink('q'))).toEqual({ seite: 'spiel', spielId: 'q' })
+  })
+
+  it('erkennt die Einstellungen (auch mit Schrägstrich am Ende)', () => {
+    expect(leseRoute(EINSTELLUNGEN_LINK)).toEqual({ seite: 'einstellungen' })
+    expect(leseRoute(EINSTELLUNGEN_LINK + '/')).toEqual({ seite: 'einstellungen' })
   })
 })

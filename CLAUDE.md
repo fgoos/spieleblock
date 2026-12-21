@@ -32,6 +32,10 @@ Einstieg: `PWA — Hub.md` (Stand, DoD, Arbeitspakete AP0–AP10, Entscheidungen
   Alle Seiten unter `fgoos.github.io` teilen sich einen Speicher.
 - **Wenige Abhängigkeiten.** Neue npm-Pakete nur mit Begründung.
 - Oberfläche auf Deutsch, Bedienung für Handys (große Tippflächen, Safe-Area).
+- **Hell und Dunkel, mitwachsende Schrift.** Farben nur über die Variablen aus `src/app.css`
+  (dort je ein Wert für hell und für `[data-schema='dunkel']`); eine Spielfarbe als Schrift über
+  `--akzent-schrift`. Maße in `rem`, nicht `px`, sonst wachsen sie mit der Textgröße
+  (Einstellungen) nicht mit. Der Klicktest prüft alle drei Textgrößen auf 360 px.
 
 ## Befehle
 | Befehl | Zweck |
@@ -49,7 +53,8 @@ Einstieg: `PWA — Hub.md` (Stand, DoD, Arbeitspakete AP0–AP10, Entscheidungen
 src/
   app-info.ts            Name, Farben, Speicher-Präfix (einzige Stelle)
   App.svelte             wählt Startmenü oder Spiel anhand der Adresse
-  Start.svelte           Startmenü mit Spielkacheln + Versionsanzeige
+  Start.svelte           Startmenü mit Spielkacheln, Zahnrad (Einstellungen) + Versionsanzeige
+  Einstellungen.svelte   Farben (wie Handy/hell/dunkel) und Textgröße; Adresse #/einstellungen
   games/index.ts         Spieleliste (Registry)
   games/<id>/            ein Ordner pro Spiel (k = Kniffel, kx = Kniffel Extreme, q = Qwixx)
   games/wurfblock/       gemeinsamer Block für Kniffel-artige Spiele (k, kx):
@@ -74,11 +79,15 @@ src/
   lib/AnleitungDialog.svelte  Anleitung als Vollbild-Fenster; anleitung.svelte.ts: offen + Sprungziel
   lib/UpdateHinweis.svelte  „Neue Version – neu laden" (registerType: prompt)
   lib/version.ts         sichtbare Version: package.json + Commit
+  lib/einstellungen.ts   Farbschema/Textgröße: Werte, Prüfung, Spieler ohne Wischen je Größe – rein + getestet
+  lib/einstellungen.svelte.ts  speichert in localStorage (synchron: kein helles Aufblitzen beim Start)
+                         und setzt data-schema + Schriftgröße am <html>; main.ts lädt es vor der App
 ```
 
 ## So kommt ein neues Spiel dazu
-1. Ordner `src/games/<id>/` anlegen. `<id>` klein, nur `a–z`, `0–9`, `-`.
-   **Die ID nie mehr ändern**: Sie steckt in Adressen und gespeicherten Partien.
+1. Ordner `src/games/<id>/` anlegen. `<id>` klein, nur `a–z`, `0–9`, `-`, nicht `einstellungen`
+   (`FESTE_SEITEN` in `lib/route.ts`). **Die ID nie mehr ändern**: Sie steckt in Adressen und
+   gespeicherten Partien.
 2. Regeln in `src/games/<id>/regeln.ts` als reine Funktionen, dazu
    `regeln.test.ts`. **Kniffel-artig** (Kästchen je Kombination, Spalte je
    Spieler)? Dann nur `felder.ts` + `regeln.ts` mit einem `regelwerk(...)` wie in

@@ -1,14 +1,30 @@
 <script lang="ts">
   import { APP } from './app-info'
   import { SPIELE } from './games'
-  import { spielLink } from './lib/route'
+  import { EINSTELLUNGEN_LINK, spielLink } from './lib/route'
   import { versionText } from './lib/version'
 </script>
 
 <main class="seite start">
   <header>
-    <h1>{APP.name}</h1>
-    <p>Gewürfelt wird am Tisch, gerechnet wird hier.</p>
+    <div>
+      <h1>{APP.name}</h1>
+      <p>Gewürfelt wird am Tisch, gerechnet wird hier.</p>
+    </div>
+    <a class="zahnrad" href={EINSTELLUNGEN_LINK} aria-label="Einstellungen">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <mask id="zahnrad-loch">
+          <rect width="24" height="24" fill="white" />
+          <circle cx="12" cy="12" r="3.2" fill="black" />
+        </mask>
+        <g fill="currentColor" mask="url(#zahnrad-loch)">
+          {#each [0, 45, 90, 135] as winkel (winkel)}
+            <rect x="10" y="1.5" width="4" height="21" rx="1.2" transform="rotate({winkel} 12 12)" />
+          {/each}
+          <circle cx="12" cy="12" r="7.6" />
+        </g>
+      </svg>
+    </a>
   </header>
 
   <nav aria-label="Spiele">
@@ -34,7 +50,28 @@
     min-height: 100dvh;
   }
   header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
     padding-top: calc(1.5rem + env(safe-area-inset-top));
+  }
+  .zahnrad {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.4rem;
+    border-radius: 50%;
+    color: var(--tinte-leise);
+  }
+  .zahnrad:active {
+    background: var(--linie);
+  }
+  .zahnrad svg {
+    width: 1.6rem;
+    height: 1.6rem;
   }
   h1 {
     margin: 0;

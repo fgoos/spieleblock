@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Einstellungen from './Einstellungen.svelte'
   import Start from './Start.svelte'
   import { findeSpiel } from './games'
   import SpielRahmen from './lib/SpielRahmen.svelte'
@@ -14,6 +15,10 @@
 {#if spiel}
   <SpielRahmen titel={spiel.name} anleitung={spiel.anleitung}>
     <spiel.komponente />
+  </SpielRahmen>
+{:else if router.route.seite === 'einstellungen'}
+  <SpielRahmen titel="Einstellungen">
+    <Einstellungen />
   </SpielRahmen>
 {:else}
   <Start />

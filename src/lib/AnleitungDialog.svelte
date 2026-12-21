@@ -75,7 +75,7 @@
     border: 0;
     border-radius: 0.7rem;
     background: var(--tisch);
-    color: #fff;
+    color: var(--auf-tisch);
     font: inherit;
     font-weight: 700;
   }
@@ -126,7 +126,7 @@
     white-space: nowrap;
   }
   .flaeche :global(.angesprungen) {
-    background: #fff3cd;
+    background: var(--hinweis-grund);
     transition: background 2s ease-out;
   }
   .fussnote {

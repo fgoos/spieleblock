@@ -1,10 +1,19 @@
+/* Farben: nur hier festlegen, Komponenten nutzen die Variablen. Das Farbschema setzt
+   lib/einstellungen.svelte.ts als data-schema am <html> ("hell" oder "dunkel"). */
 :root {
   --papier: #f7f3ea;
   --karte: #fffdf8;
   --tinte: #1f2a27;
   --tinte-leise: #5b6863;
   --tisch: #2f5d50;
+  /* Schrift auf einer Fläche in --tisch (z. B. „Fertig") */
+  --auf-tisch: #fff;
   --linie: #ddd5c4;
+  /* Warnungen und hervorgehobene Stellen */
+  --hinweis-grund: #fff3cd;
+  --hinweis-schrift: #5c4400;
+  /* Abdunkeln hinter einer Auswahl */
+  --schleier: rgb(31 42 39 / 0.45);
   /* Höhe der Kopfzeile in Spielen; darunter bleiben z. B. Spaltenköpfe stehen */
   --kopf-hoehe: calc(3.5rem + env(safe-area-inset-top));
 
@@ -17,6 +26,30 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Dunkel: alle Texte mindestens 4,5 : 1 Kontrast. Spielfarben (Akzente, Qwixx-Reihen) bleiben,
+   als Schrift werden sie in den Spielen aufgehellt. */
+:root[data-schema='dunkel'] {
+  --papier: #151a18;
+  --karte: #1f2623;
+  --tinte: #ece6d8;
+  --tinte-leise: #a6afaa;
+  --tisch: #8fcab4;
+  --auf-tisch: #102019;
+  --linie: #38423e;
+  --hinweis-grund: #3a3115;
+  --hinweis-schrift: #f2d991;
+  --schleier: rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+}
+
+/* Bevor das Skript läuft (Bruchteil einer Sekunde): wenigstens kein heller Blitz bei dunklem Handy. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-schema]) {
+    background: #151a18;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -26,6 +59,16 @@
 body {
   margin: 0;
   min-height: 100dvh;
+}
+
+/* Gemeinsame Warnzeile (z. B. „Dieser Browser speichert die Partie gerade nicht") */
+.warnung {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  background: var(--hinweis-grund);
+  color: var(--hinweis-schrift);
+  font-size: 0.9rem;
 }
 
 button {
