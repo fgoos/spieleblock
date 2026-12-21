@@ -13,7 +13,7 @@ import {
 describe('leseEinstellungen', () => {
   it('nichts gespeichert: Standard (wie Handy, Grün, normale Schrift)', () => {
     expect(leseEinstellungen(null)).toEqual(STANDARD)
-    expect(STANDARD).toEqual({ farbschema: 'system', hauptfarbe: 'gruen', textgroesse: 'normal' })
+    expect(STANDARD).toEqual({ farbschema: 'system', hauptfarbe: 'blau', textgroesse: 'normal' })
   })
 
   it('liest gültige Werte', () => {
@@ -27,10 +27,10 @@ describe('leseEinstellungen', () => {
     }
   })
 
-  it('Stand von Version AP17 (noch ohne Hauptfarbe): bleibt erhalten, Hauptfarbe Grün', () => {
+  it('Stand von Version AP17 (noch ohne Hauptfarbe): bleibt erhalten, Hauptfarbe Standard (Blau)', () => {
     expect(leseEinstellungen('{"farbschema":"dunkel","textgroesse":"gross"}')).toEqual({
       farbschema: 'dunkel',
-      hauptfarbe: 'gruen',
+      hauptfarbe: 'blau',
       textgroesse: 'gross',
     })
   })
@@ -49,9 +49,13 @@ describe('leseEinstellungen', () => {
     })
     expect(leseEinstellungen('{"farbschema":"dunkel","hauptfarbe":"pink","textgroesse":3}')).toEqual({
       farbschema: 'dunkel',
-      hauptfarbe: 'gruen',
+      hauptfarbe: 'blau',
       textgroesse: 'normal',
     })
+  })
+
+  it('wer Grün gewählt hatte, behält Grün', () => {
+    expect(leseEinstellungen('{"farbschema":"system","hauptfarbe":"gruen","textgroesse":"normal"}').hauptfarbe).toBe('gruen')
   })
 
   it('unbekannte Felder (z. B. von einer neueren Version) stören nicht', () => {

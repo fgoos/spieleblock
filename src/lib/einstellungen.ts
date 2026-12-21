@@ -5,7 +5,7 @@ export const FARBSCHEMATA = ['system', 'hell', 'dunkel'] as const
 export type Farbschema = (typeof FARBSCHEMATA)[number]
 
 /** Farbe für Titel, Knöpfe und Hervorhebungen (die Spielfarben bleiben). Töne in app.css. */
-export const HAUPTFARBEN = ['gruen', 'blau', 'beere', 'graphit'] as const
+export const HAUPTFARBEN = ['blau', 'gruen', 'beere', 'graphit'] as const
 export type Hauptfarbe = (typeof HAUPTFARBEN)[number]
 
 export const TEXTGROESSEN = ['normal', 'gross', 'sehr-gross'] as const
@@ -13,7 +13,7 @@ export type Textgroesse = (typeof TEXTGROESSEN)[number]
 
 export type Einstellungen = { farbschema: Farbschema; hauptfarbe: Hauptfarbe; textgroesse: Textgroesse }
 
-export const STANDARD: Einstellungen = { farbschema: 'system', hauptfarbe: 'gruen', textgroesse: 'normal' }
+export const STANDARD: Einstellungen = { farbschema: 'system', hauptfarbe: 'blau', textgroesse: 'normal' }
 
 export const FARBSCHEMA_NAME: Record<Farbschema, string> = {
   system: 'Wie Handy',

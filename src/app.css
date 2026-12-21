@@ -55,17 +55,19 @@
 
 /* Hauptfarben (Einstellungen, data-hauptfarbe am <html>): je ein Ton für hell und für dunkel,
    alle ≥ 6,5 : 1 Kontrast auf Papier und Karte, ebenso die Schrift auf einer Fläche in der Farbe.
-   Nicht nur am :root, damit auch die Farbmuster in den Einstellungen ihre Farbe bekommen. */
+   Nicht nur am :root, damit auch die Farbmuster in den Einstellungen ihre Farbe bekommen.
+   Standard (Blau, wie das App-Icon) steht am :root und deshalb ZUERST: Die anderen Blöcke kommen
+   danach und gewinnen, wenn sie gewählt sind (gleiches Gewicht, die spätere Regel zählt). */
 :root,
-[data-hauptfarbe='gruen'] {
-  --tisch-hell: #2f5d50;
-  --tisch-dunkel: #8fcab4;
-  --auf-tisch-dunkel: #102019;
-}
 [data-hauptfarbe='blau'] {
   --tisch-hell: #2b5797;
   --tisch-dunkel: #9dbcef;
   --auf-tisch-dunkel: #0e1a2e;
+}
+[data-hauptfarbe='gruen'] {
+  --tisch-hell: #2f5d50;
+  --tisch-dunkel: #8fcab4;
+  --auf-tisch-dunkel: #102019;
 }
 [data-hauptfarbe='beere'] {
   --tisch-hell: #9a2d5b;

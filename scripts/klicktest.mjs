@@ -1168,7 +1168,8 @@ async function einstellungenTest(t) {
   await t.js('__t.klicke(".zahnrad")')
   await warte(150)
   gleich(await t.js('__t.text(".spielkopf h1")'), 'Einstellungen', 'Zahnrad im Startmenü öffnet die Einstellungen')
-  gleich(await gewaehlt(t), ['system', 'gruen', 'normal'], 'Standard: wie Handy, Hauptfarbe Grün, normale Schrift')
+  gleich(await gewaehlt(t), ['system', 'blau', 'normal'], 'Standard: wie Handy, Hauptfarbe Blau, normale Schrift')
+  gleich(await t.js('getComputedStyle(document.documentElement).getPropertyValue("--tisch").trim()'), '#2b5797', '… und Blau wirkt (wie das App-Icon)')
   gleich([await schemaIst(t), await schriftPx(t)], ['hell', 16], '… also hell (Handy ist hell) und 16 px')
   await t.bild('20-einstellungen')
 
@@ -1180,7 +1181,7 @@ async function einstellungenTest(t) {
   await t.bild('21-einstellungen-dunkel')
 
   await tippeOption(t, 'farbschema', 'hell')
-  gleich([await gewaehlt(t), await schemaIst(t)], [['hell', 'gruen', 'normal'], 'hell'], 'Hell gilt auch bei dunklem Handy')
+  gleich([await gewaehlt(t), await schemaIst(t)], [['hell', 'blau', 'normal'], 'hell'], 'Hell gilt auch bei dunklem Handy')
   await tippeOption(t, 'farbschema', 'dunkel')
   await handyDunkel(t, false)
   await warte(100)
@@ -1188,6 +1189,8 @@ async function einstellungenTest(t) {
 
   const tischIst = () => t.js('getComputedStyle(document.documentElement).getPropertyValue("--tisch").trim()')
   await tippeOption(t, 'farbschema', 'hell')
+  await tippeOption(t, 'hauptfarbe', 'gruen')
+  gleich(await tischIst(), '#2f5d50', 'Hauptfarbe Grün gewählt: wirkt trotz Blau als Standard')
   await tippeOption(t, 'hauptfarbe', 'blau')
   gleich(await tischIst(), '#2b5797', 'Hauptfarbe Blau (hell)')
   await tippeOption(t, 'farbschema', 'dunkel')
