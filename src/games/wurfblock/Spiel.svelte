@@ -1,6 +1,6 @@
 <!-- Ein Würfelblock-Spiel (Kniffel, Kniffel Extreme): erst die Aufstellung, dann der Block. -->
 <script lang="ts">
-  import Aufstellung from './Aufstellung.svelte'
+  import Aufstellung from '../../lib/Aufstellung.svelte'
   import Block from './Block.svelte'
   import type { WurfblockZustand } from './zustand.svelte'
 
@@ -29,7 +29,10 @@
     {#if zustand.stand}
       <Block {zustand} stand={zustand.stand} />
     {:else}
-      <Aufstellung {zustand} />
+      <Aufstellung letzteNamen={zustand.letzteNamen} onstarten={(namen) => zustand.starten(namen)}>
+        Ein Handy für alle: einfach herumreichen. Wer lieber am eigenen Handy spielt, trägt nur sich
+        selbst ein.
+      </Aufstellung>
     {/if}
   {/if}
 </div>

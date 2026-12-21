@@ -498,8 +498,8 @@ async function kniffelExtreme(t) {
   await t.laden('')
   gleich(
     await t.js('[...document.querySelectorAll(".kachel .name")].map((n, i) => n.textContent + ": " + (__t.staende()[i] ?? "–"))'),
-    ['Kniffel: Runde 1 von 13 · Rot ist dran', 'Kniffel Extreme: Partie beendet · Endstand ansehen', 'Qwixx: –'],
-    'Startmenü: drei Spiele, jedes mit eigenem Stand',
+    ['Kniffel: Runde 1 von 13 · Rot ist dran', 'Kniffel Extreme: Partie beendet · Endstand ansehen', 'Qwixx: –', 'Zähler: –'],
+    'Startmenü: vier Spiele, jedes mit eigenem Stand',
   )
   await t.bild('13-start-drei-spiele')
 }
@@ -563,7 +563,7 @@ async function qwixx(t) {
   gleich(await t.js('[__t.text(".gesamt strong"), !!document.querySelector(".schloss.selbst")]'), ['70', true], 'Qwixx übersteht Neuladen')
   await t.laden('')
   gleich(
-    await t.js('__t.staende().at(-1)'),
+    await t.js('__t.staende()[2]'),
     'Partie läuft · 70 Punkte',
     'Startmenü zeigt die laufende Qwixx-Partie unter „Weiterspielen"',
   )
@@ -589,6 +589,73 @@ async function qwixx(t) {
 const anleitungOffen = (t) => t.js('!!document.querySelector("dialog.anleitung[open]")')
 const imBild = (t, sel) =>
   t.js(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight })()`)
+
+// ---------------------------------------------------------------------------
+// AP24: Einfacher Zähler
+
+const zaehlerPunkte = (t) => t.js('[...document.querySelectorAll(".zeile .punkte")].map(p => p.textContent.trim())')
+const zaehlerPlaetze = (t) => t.js('[...document.querySelectorAll(".zeile")].map(z => z.querySelector(".platz")?.textContent.replace("Platz", "").trim() ?? null)')
+async function zaehlerTippe(t, name, knopf) {
+  await t.js(`[...document.querySelectorAll(".zeile")].find(z => z.querySelector(".name").textContent === ${JSON.stringify(name)}).querySelector(".${knopf}").click()`)
+  await warte(30)
+}
+async function zaehlerSchritt(t, s) {
+  await t.js(`[...document.querySelectorAll(".schritt")].find(b => b.textContent.trim() === "${s}").click()`)
+  await warte(30)
+}
+
+async function zaehler(t) {
+  await t.laden('#/zaehler')
+  gleich(await t.js('__t.text(".aufstellung h2")'), 'Wer spielt mit?', 'Zähler: dieselbe Aufstellung wie Kniffel')
+  await t.js('__t.tippeNamen(["Anna", "Ben"])')
+  await t.js('__t.klicke(".los")')
+  await warte(100)
+  gleich([await zaehlerPunkte(t), await zaehlerPlaetze(t)], [['0', '0'], ['1.', '1.']], 'Zähler: beide bei 0, gemeinsam auf Platz 1')
+  gleich(await t.js('document.querySelector(".rueckgaengig").disabled'), true, '… Rückgängig anfangs gesperrt')
+
+  for (let i = 0; i < 3; i++) await zaehlerTippe(t, 'Anna', 'plus')
+  await zaehlerSchritt(t, 10)
+  gleich(await t.js('[document.querySelector(".zeile .plus").textContent.trim(), document.querySelector(".zeile .minus").textContent.trim()]'), ['+10', '−10'], 'Schrittweite 10: Knöpfe zeigen +10 / −10')
+  await zaehlerTippe(t, 'Ben', 'plus')
+  await zaehlerTippe(t, 'Anna', 'minus')
+  gleich([await zaehlerPunkte(t), await zaehlerPlaetze(t)], [['-7', '10'], ['2.', '1.']], 'Anna 3 − 10 = −7, Ben 10: Ben vorn')
+  gleich(await t.js('__t.text(".rueckgaengig small")'), 'Anna −10', 'Rückgängig nennt den letzten Schritt')
+  await t.js('__t.klicke(".rueckgaengig")')
+  await warte(40)
+  gleich(await zaehlerPunkte(t), ['3', '10'], 'Rückgängig: Anna wieder bei 3')
+  await t.bild('32-zaehler')
+
+  await t.send('Page.reload')
+  await t.bereit()
+  gleich(
+    [await zaehlerPunkte(t), await t.js('document.querySelector(".schritt[aria-pressed=true]").textContent.trim()')],
+    [['3', '10'], '10'],
+    'Zähler übersteht Neuladen (Punkte und Schrittweite)',
+  )
+  await t.laden('')
+  gleich(await t.js('__t.staende()[3]'), 'Ben vorn · 10 Punkte', 'Startmenü: „Weiterspielen" zeigt den Zähler')
+
+  // Große Schrift auf schmalem Handy: Name oben, Knöpfe darunter, nichts ragt heraus
+  await t.bildschirm(360, 780)
+  await ladeMit(t, { farbschema: 'hell', textgroesse: 'sehr-gross' }, '#/zaehler')
+  gleich(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, 'Zähler sehr groß auf 360 px: nichts ragt seitlich heraus')
+  gleich(await ragtHeraus(t, '.zeile .plus, .zeile .minus, .zeile .punkte, .schritt, .aktionen button'), [], '… Knöpfe und Punkte passen')
+  await t.bild('33-zaehler-sehr-gross-360')
+  await t.js(`localStorage.removeItem(${JSON.stringify(`${APP.speicherPraefix}einstellungen`)}); true`)
+  await t.bildschirm(390, 844)
+  await t.laden('#/zaehler')
+  await t.send('Page.reload')
+  await t.bereit()
+
+  t.confirmAntwort = true
+  await t.js('__t.klicke(".beenden")')
+  await warte(80)
+  gleich(
+    await t.js('[...document.querySelectorAll(".aufstellung input")].map(i => i.value)'),
+    ['Anna', 'Ben'],
+    'Zähler beenden: Aufstellung mit den letzten Namen',
+  )
+}
 
 async function anleitungen(t) {
   await t.laden('#/k')
@@ -790,7 +857,7 @@ async function einstellungenTest(t) {
   // Pixel auf einer Leinwand macht daraus Hex.
   const spielZuWenig = []
   for (const schema of ['hell', 'dunkel']) {
-    for (const id of ['k', 'kx']) {
+    for (const id of ['k', 'kx', 'zaehler']) {
       await ladeMit(t, { farbschema: schema }, '#/' + id)
       const v = await t.js(`(() => {
         const p = document.createElement('span'); p.style.color = 'var(--akzent-schrift)'; p.style.backgroundColor = 'var(--akzent)'
@@ -807,7 +874,7 @@ async function einstellungenTest(t) {
       }
     }
   }
-  gleich(spielZuWenig, [], 'Spielfarben Kniffel und Kniffel Extreme ≥ 4,5 : 1 in Hell und Dunkel')
+  gleich(spielZuWenig, [], 'Spielfarben Kniffel, Kniffel Extreme und Zähler ≥ 4,5 : 1 in Hell und Dunkel')
 
   // Bilder zum Anschauen: Startmenü hell und Einstellungen dunkel, je Hauptfarbe
   for (const farbe of HAUPTFARBEN) {
@@ -967,7 +1034,7 @@ async function kaputteDaten(t) {
   await t.laden('')
   gleich(
     await t.js('__t.staende()'),
-    [null, 'Partie beendet · Endstand ansehen', 'Spielende · -20 Punkte'],
+    [null, 'Partie beendet · Endstand ansehen', 'Spielende · -20 Punkte', null],
     '… Kniffel meldet keine Partie mehr, Kniffel Extreme bleibt unberührt',
   )
 }
@@ -1024,6 +1091,7 @@ try {
   await vieleUndWenigeSpieler(t)
   await kniffelExtreme(t)
   await qwixx(t)
+  await zaehler(t)
   await anleitungen(t)
   await einstellungenTest(t)
   await kaputteDaten(t)

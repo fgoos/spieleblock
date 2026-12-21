@@ -59,19 +59,22 @@ src/
   Start.svelte           Startmenü mit Spielkacheln, Zahnrad (Einstellungen) + Versionsanzeige
   Einstellungen.svelte   hell/dunkel, Hauptfarbe (Töne in app.css) und Textgröße; Adresse #/einstellungen
   games/index.ts         Spieleliste (Registry)
-  games/<id>/            ein Ordner pro Spiel (k = Kniffel, kx = Kniffel Extreme, q = Qwixx)
+  games/<id>/            ein Ordner pro Spiel (k = Kniffel, kx = Kniffel Extreme, q = Qwixx, zaehler = Zähler)
   games/wurfblock/       gemeinsamer Block für Kniffel-artige Spiele (k, kx):
     regelwerk.ts           Spiel als Regelwerk (Kästchen, erlaubte Werte, Bonus, Chips)
     wurf.ts                Wurf auswerten; erlaubte Werte aus allen verschiedenen Würfen
     partie.ts              Spielablauf, „Am Zug", Chips, Rückgängig – rein + getestet
     speicherformat.ts      Formatversion + Prüfung gespeicherter Daten – rein + getestet
     zustand.svelte.ts      laufende Partie je Spiel; speichert jede Änderung sofort
-    *.svelte               nur Anzeige und Aufrufe (Spiel, Aufstellung, Block, …)
+    *.svelte               nur Anzeige und Aufrufe (Spiel, Block, Endstand, …)
   games/k/, games/kx/    felder.ts (IDs, Namen, Kurzregeln; ohne Abhängigkeiten),
                          regeln.ts (Wertung + Regelwerk), beispielpartie.ts (Testdaten)
   games/q/               Qwixx, ein Block pro Handy: regeln.ts (rein, ohne Abhängigkeiten;
                          gespeichert wird die Liste der Aktionen, beim Laden nachgespielt
                          = regelgeprüft), zustand.svelte.ts, SpielQ.svelte
+  games/zaehler/         Zähler (+/− je Spieler, für jedes Spiel): Vorlage für ein Spiel ohne
+                         Würfelblock – regeln.ts (rein, mit Speicherformat), zustand, Oberfläche
+  lib/Aufstellung.svelte „Wer spielt mit?" für alle Spiele mit Namen; lib/spieler.ts: Namen-Regeln
   lib/rangliste.ts       Plätze nach Punkten, Gleichstand teilt den Platz
   lib/speicher.ts        IndexedDB (DB-Name mit App-Präfix), Schlüssel = Spiel-ID
   lib/gespeichert.svelte.ts  Wert, der bei jeder Änderung gespeichert wird
@@ -97,7 +100,8 @@ src/
    `games/kx/`, Zustand `new WurfblockZustand('<id>', REGELWERK)` und eine
    `Spiel<Name>.svelte`, die `wurfblock/Spiel.svelte` mit der Akzentfarbe
    einbindet. Fertig.
-3. Sonst eigene Block-Komponente `src/games/<id>/Spiel<Name>.svelte`. Den Rahmen
+3. Sonst eigene Block-Komponente `src/games/<id>/Spiel<Name>.svelte` (Vorlage:
+   `games/zaehler/`; Namen eingeben mit `lib/Aufstellung.svelte`). Den Rahmen
    mit Zurück-Knopf und Titel setzt `App.svelte` automatisch drumherum. Die
    laufende Partie liegt im Modul (`zustand.svelte.ts`), nicht in der Komponente,
    damit sie einen Abstecher ins Startmenü übersteht. Speichern über

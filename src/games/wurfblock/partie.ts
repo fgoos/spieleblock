@@ -2,10 +2,11 @@
 // Zusatzwurf-Chips (falls das Spiel sie hat) und der Verlauf für „Rückgängig".
 // Reine Funktionen ohne Svelte/DOM; jede Änderung liefert einen neuen Stand zurück.
 import { rangliste } from '../../lib/rangliste'
+import { bereinigeName, MAX_SPIELER } from '../../lib/spieler'
 import { blockLogik, type Eintraege, type Regelwerk } from './regelwerk'
 
-export const MAX_SPIELER = 8
-export const MAX_NAME = 20
+// Namen-Regeln liegen in lib/spieler.ts (auch der Zähler nutzt sie); hier weitergereicht.
+export { bereinigeName, MAX_NAME, MAX_SPIELER, standardName } from '../../lib/spieler'
 
 export type Partie<F extends string = string> = {
   /** Anzeigenamen in Spielreihenfolge. */
@@ -36,14 +37,6 @@ export const istChipSchritt = (s: Schritt<string>): s is ChipSchritt => 'chip' i
 export type Spielstand<F extends string = string> = {
   readonly partie: Partie<F>
   readonly verlauf: readonly Schritt<F>[]
-}
-
-export const standardName = (index: number) => `Spieler ${index + 1}`
-
-/** Leere Namen werden zu „Spieler n", Leerzeichen zusammengefasst, zu lange Namen gekürzt. */
-export function bereinigeName(name: string, index: number): string {
-  const kurz = Array.from(name.trim().replace(/\s+/g, ' ')).slice(0, MAX_NAME).join('').trim()
-  return kurz || standardName(index)
 }
 
 /** Der Spielablauf für ein bestimmtes Regelwerk. */

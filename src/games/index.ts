@@ -11,6 +11,9 @@ import { spielKX } from './kx/zustand.svelte'
 import AnleitungQ from './q/Anleitung.svelte'
 import SpielQ from './q/SpielQ.svelte'
 import { spielQ } from './q/zustand.svelte'
+import AnleitungZaehler from './zaehler/Anleitung.svelte'
+import SpielZaehler from './zaehler/SpielZaehler.svelte'
+import { spielZaehler } from './zaehler/zustand.svelte'
 
 export type SpielEintrag = {
   /** Teil der Adresse und Schlüssel für gespeicherte Partien: nie mehr ändern. Nur a–z, 0–9, "-". */
@@ -65,6 +68,16 @@ export const SPIELE: readonly SpielEintrag[] = [
     komponente: SpielQ,
     anleitung: AnleitungQ,
     zustand: spielQ,
+  },
+  {
+    id: 'zaehler',
+    name: 'Zähler',
+    untertitel: 'Punkte zählen mit Plus und Minus, für jedes Spiel',
+    symbol: 'plusminus',
+    spielweise: 'Ein Zähler für alle',
+    komponente: SpielZaehler,
+    anleitung: AnleitungZaehler,
+    zustand: spielZaehler,
   },
 ]
 

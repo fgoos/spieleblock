@@ -1,14 +1,26 @@
-<!-- Wer spielt mit? Namen eingeben, dann startet der Block. -->
+<!--
+  Wer spielt mit? Namen eingeben, dann startet das Spiel. Gemeinsam für alle Spiele mit
+  mehreren Namen (Würfelblock, Zähler); die Akzentfarbe (--akzent) setzt das Spiel.
+-->
 <script lang="ts">
-  import { tick } from 'svelte'
-  import { bereinigeName, MAX_NAME, MAX_SPIELER, standardName } from './partie'
-  import type { WurfblockZustand } from './zustand.svelte'
+  import { tick, type Snippet } from 'svelte'
+  import { bereinigeName, MAX_NAME, MAX_SPIELER, standardName } from './spieler'
 
-  let { zustand }: { zustand: WurfblockZustand } = $props()
+  let {
+    letzteNamen,
+    onstarten,
+    children,
+  }: {
+    /** Namen der letzten Partie als Vorschlag */
+    letzteNamen: readonly string[]
+    onstarten: (namen: string[]) => void
+    /** Hinweis unter dem Start-Knopf */
+    children?: Snippet
+  } = $props()
 
   // Vorschlag: die Namen der letzten Partie, sonst zwei leere Felder.
   // svelte-ignore state_referenced_locally
-  let namen = $state<string[]>(zustand.letzteNamen.length > 0 ? [...zustand.letzteNamen] : ['', ''])
+  let namen = $state<string[]>(letzteNamen.length > 0 ? [...letzteNamen] : ['', ''])
   let felder = $state<HTMLInputElement[]>([])
 
   async function hinzufuegen() {
@@ -32,7 +44,7 @@
 
   function starten(e: SubmitEvent) {
     e.preventDefault()
-    zustand.starten(namen)
+    onstarten(namen)
   }
 </script>
 
@@ -78,10 +90,9 @@
 
   <button type="submit" class="los">Partie starten</button>
 
-  <p class="hinweis">
-    Ein Handy für alle: einfach herumreichen. Wer lieber am eigenen Handy spielt, trägt nur sich
-    selbst ein.
-  </p>
+  {#if children}
+    <p class="hinweis">{@render children()}</p>
+  {/if}
 </form>
 
 <style>

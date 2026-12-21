@@ -3,8 +3,8 @@ import { FESTE_SEITEN, leseRoute, spielLink } from '../lib/route'
 import { findeSpiel, SPIELE } from './index'
 
 describe('Spieleliste', () => {
-  it('enthält die Spiele der ersten Version', () => {
-    expect(SPIELE.map((s) => s.id)).toEqual(['k', 'kx', 'q'])
+  it('enthält alle Spiele in der Reihenfolge des Startmenüs', () => {
+    expect(SPIELE.map((s) => s.id)).toEqual(['k', 'kx', 'q', 'zaehler'])
   })
 
   it('jede ID ist eindeutig', () => {
