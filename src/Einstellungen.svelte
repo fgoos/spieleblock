@@ -113,7 +113,7 @@
 
   <fieldset>
     <legend>Textgröße</legend>
-    <div class="wahl">
+    <div class="wahl vier">
       {#each TEXTGROESSEN as groesse (groesse)}
         <label class="option">
           <input
@@ -268,6 +268,11 @@
   }
   .schema-system {
     background: linear-gradient(135deg, #f2f2f7 50%, #000000 50%);
+  }
+
+  /* Textgröße: vier nebeneinander, bei großer Schrift auf schmalem Handy zwei mal zwei */
+  .wahl.vier {
+    grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
   }
 
   /* Hauptfarbe: zwei mal zwei, Farbkreis links neben dem Namen */

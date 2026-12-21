@@ -85,7 +85,8 @@ describe('Textgrößen', () => {
   it('werden größer, und es passen dann weniger Spieler nebeneinander', () => {
     const prozent = TEXTGROESSEN.map((g) => TEXTGROESSE_PROZENT[g])
     const spalten = TEXTGROESSEN.map((g) => SPALTEN_OHNE_WISCHEN[g])
-    expect(prozent[0]).toBe(100)
+    expect(prozent[TEXTGROESSEN.indexOf('normal')]).toBe(100)
+    expect(prozent[0]).toBeLessThan(100)
     expect([...prozent].sort((a, b) => a - b)).toEqual(prozent)
     expect([...spalten].sort((a, b) => b - a)).toEqual(spalten)
   })

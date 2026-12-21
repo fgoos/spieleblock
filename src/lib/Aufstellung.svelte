@@ -197,9 +197,9 @@
     border-radius: 0.6rem;
     background: none;
     color: inherit;
-    /* mindestens 16 px, sonst zoomt iOS beim Antippen */
+    /* mindestens 16 px (auch bei kleiner Schrift), sonst zoomt iOS beim Antippen */
     font: inherit;
-    font-size: 1.05rem;
+    font-size: max(1.05rem, 16px);
   }
   input:focus {
     outline: 2px solid var(--akzent-schrift);

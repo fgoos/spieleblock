@@ -8,7 +8,7 @@ export type Farbschema = (typeof FARBSCHEMATA)[number]
 export const HAUPTFARBEN = ['blau', 'gruen', 'beere', 'graphit'] as const
 export type Hauptfarbe = (typeof HAUPTFARBEN)[number]
 
-export const TEXTGROESSEN = ['normal', 'gross', 'sehr-gross'] as const
+export const TEXTGROESSEN = ['klein', 'normal', 'gross', 'sehr-gross'] as const
 export type Textgroesse = (typeof TEXTGROESSEN)[number]
 
 export type Einstellungen = { farbschema: Farbschema; hauptfarbe: Hauptfarbe; textgroesse: Textgroesse }
@@ -29,6 +29,7 @@ export const HAUPTFARBE_NAME: Record<Hauptfarbe, string> = {
 }
 
 export const TEXTGROESSE_NAME: Record<Textgroesse, string> = {
+  klein: 'Klein',
   normal: 'Normal',
   gross: 'Groß',
   'sehr-gross': 'Sehr groß',
@@ -36,6 +37,7 @@ export const TEXTGROESSE_NAME: Record<Textgroesse, string> = {
 
 /** Schriftgröße der Seite; alle Maße der App hängen in rem daran und wachsen mit. */
 export const TEXTGROESSE_PROZENT: Record<Textgroesse, number> = {
+  klein: 87.5,
   normal: 100,
   gross: 112.5,
   'sehr-gross': 125,
@@ -46,6 +48,7 @@ export const TEXTGROESSE_PROZENT: Record<Textgroesse, number> = {
  * (gemessen auf einem 360 px schmalen Handy, mit dreistelligen Summen; Klicktest prüft das).
  */
 export const SPALTEN_OHNE_WISCHEN: Record<Textgroesse, number> = {
+  klein: 7,
   normal: 6,
   gross: 5,
   'sehr-gross': 4,

@@ -1204,6 +1204,18 @@ async function einstellungenTest(t) {
 
   await tippeOption(t, 'textgroesse', 'gross')
   gleich(await schriftPx(t), 18, 'Groß: 18 px')
+  await tippeOption(t, 'textgroesse', 'klein')
+  gleich(await schriftPx(t), 14, 'Klein: 14 px')
+  await t.js('__t.klicke(".spieler-knopf")')
+  await warte(100)
+  gleich(
+    await t.js('parseFloat(getComputedStyle(document.querySelector("#neuer-spieler")).fontSize) >= 16'),
+    true,
+    '… Eingabefelder bleiben trotzdem ≥ 16 px (sonst zoomt das iPhone hinein)',
+  )
+  await t.js('__t.klicke("dialog.spieler-dialog .fertig")')
+  await warte(60)
+  await tippeOption(t, 'textgroesse', 'gross')
   await tippeOption(t, 'textgroesse', 'sehr-gross')
   gleich(await schriftPx(t), 20, 'Sehr groß: 20 px')
   gleich(await t.js('__t.text(".einstellungen fieldset:nth-of-type(3) .erklaerung")').then((s) => /bis zu 4 Spieler/.test(s)), true, '… Hinweis nennt 4 Spieler nebeneinander')
@@ -1271,7 +1283,7 @@ async function einstellungenTest(t) {
   // Jede Textgröße auf einem schmalen Android (360 px): so viele Spieler wie ohne Wischen
   // erlaubt, mit dreistelliger Summe; einer mehr wird seitlich gewischt.
   await t.bildschirm(360, 780)
-  for (const [textgroesse, n] of [['normal', 6], ['gross', 5], ['sehr-gross', 4]]) {
+  for (const [textgroesse, n] of [['klein', 7], ['normal', 6], ['gross', 5], ['sehr-gross', 4]]) {
     await ladeMit(t, { farbschema: 'hell', textgroesse }, '#/k')
     await kniffelMit(t, n)
     gleich(
