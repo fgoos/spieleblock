@@ -4,7 +4,7 @@ import { findeSpiel, SPIELE } from './index'
 
 describe('Spieleliste', () => {
   it('enthält alle Spiele in der Reihenfolge des Startmenüs', () => {
-    expect(SPIELE.map((s) => s.id)).toEqual(['k', 'kx', 'q', 'zaehler', 'liste'])
+    expect(SPIELE.map((s) => s.id)).toEqual(['k', 'kx', 'q', 'zaehler', 'liste', 'wizard', 'phase10'])
   })
 
   it('jede ID ist eindeutig', () => {

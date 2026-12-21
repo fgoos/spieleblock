@@ -16,21 +16,32 @@
     letzteNamen,
     onstarten,
     children,
+    min = 1,
+    max = MAX_SPIELER,
   }: {
     /** Namen der letzten Partie als Vorschlag */
     letzteNamen: readonly string[]
     onstarten: (namen: string[]) => void
+    /** Spielerzahl, die das Spiel braucht (z. B. Wizard 3–6) */
+    min?: number
+    max?: number
     /** Hinweis unter dem Start-Knopf */
     children?: Snippet
   } = $props()
 
   // Vorschlag: die Namen der letzten Partie, sonst zwei leere Felder.
   // svelte-ignore state_referenced_locally
-  let namen = $state<string[]>(letzteNamen.length > 0 ? [...letzteNamen] : ['', ''])
+  let namen = $state<string[]>(vorschlag())
+
+  function vorschlag() {
+    const liste = letzteNamen.slice(0, max)
+    while (liste.length < Math.min(Math.max(2, min), max)) liste.push('')
+    return liste
+  }
   let felder = $state<HTMLInputElement[]>([])
 
   async function hinzufuegen() {
-    if (namen.length >= MAX_SPIELER) return
+    if (namen.length >= max) return
     namen.push('')
     await tick()
     felder[namen.length - 1]?.focus()
@@ -61,11 +72,12 @@
     }
     const leer = namen.findIndex((n) => n.trim() === '')
     if (leer >= 0) namen[leer] = name
-    else if (namen.length < MAX_SPIELER) namen.push(name)
+    else if (namen.length < max) namen.push(name)
   }
 
   function starten(e: SubmitEvent) {
     e.preventDefault()
+    if (namen.length < min) return
     // Neue Namen kommen in die Spielerkartei, bekannte gelten als zuletzt gespielt.
     kartei.ergaenze(namen.map(bereinigeName))
     onstarten(namen)
@@ -131,14 +143,17 @@
       {/each}
     </ol>
 
-    {#if namen.length < MAX_SPIELER}
+    {#if namen.length < max}
       <button type="button" class="hinzufuegen" onclick={hinzufuegen}
         ><span class="plus" aria-hidden="true">+</span> Spieler hinzufügen</button
       >
     {/if}
   </div>
 
-  <button type="submit" class="los">Partie starten</button>
+  {#if namen.length < min}
+    <p class="mindestens" role="status">Dafür braucht es mindestens {min} Spieler.</p>
+  {/if}
+  <button type="submit" class="los" disabled={namen.length < min}>Partie starten</button>
 
   {#if children}
     <p class="hinweis">{@render children()}</p>
@@ -321,6 +336,14 @@
   }
   .los:active {
     transform: scale(0.98);
+  }
+  .los:disabled {
+    opacity: 0.45;
+  }
+  .mindestens {
+    margin: 0 0.25rem;
+    font-weight: 600;
+    color: var(--hinweis-schrift);
   }
   .hinweis {
     margin: 0 0.25rem;

@@ -498,8 +498,8 @@ async function kniffelExtreme(t) {
   await t.laden('')
   gleich(
     await t.js('[...document.querySelectorAll(".kachel .name")].map((n, i) => n.textContent + ": " + (__t.staende()[i] ?? "–"))'),
-    ['Kniffel: Runde 1 von 13 · Rot ist dran', 'Kniffel Extreme: Partie beendet · Endstand ansehen', 'Qwixx: –', 'Zähler: –', 'Rundenliste: –'],
-    'Startmenü: fünf Spiele, jedes mit eigenem Stand',
+    ['Kniffel: Runde 1 von 13 · Rot ist dran', 'Kniffel Extreme: Partie beendet · Endstand ansehen', 'Qwixx: –', 'Zähler: –', 'Rundenliste: –', 'Wizard: –', 'Phase 10: –'],
+    'Startmenü: sieben Spiele, jedes mit eigenem Stand',
   )
   await t.bild('13-start-drei-spiele')
 }
@@ -1038,6 +1038,135 @@ async function sicherung(t) {
   gleich(await t.js('__t.text(".verlauf-knopf .untertext")'), '7 Partien', 'Eingelesener Verlauf übersteht Neuladen')
 }
 
+// ---------------------------------------------------------------------------
+// AP26: Wizard und Phase 10
+
+const NAMEN_6 = ['Anna', 'Ben', 'Cem', 'Dora', 'Emil', 'Fiona']
+const rangliste = (sel) => `[...document.querySelectorAll(${JSON.stringify(sel)})].map(li => li.textContent.replace(/\\s+/g, " ").trim())`
+async function wizardRegler(t, name, richtung, mal = 1) {
+  for (let i = 0; i < mal; i++) {
+    await t.js(`document.querySelector('.runde button[aria-label="${name}: eins ${richtung}"]').click()`)
+  }
+  await warte(20)
+}
+
+async function wizard(t) {
+  await t.laden('#/wizard')
+  gleich(await t.js('__t.text(".aufstellung h2")'), 'Wer spielt mit?', 'Wizard: Aufstellung')
+  gleich(await t.js('document.querySelectorAll(".aufstellung input").length'), 3, '… mit drei Feldern (Wizard braucht mindestens drei)')
+  await t.js('[...document.querySelectorAll(".entfernen")].at(-1).click()')
+  await warte(30)
+  gleich(
+    await t.js('[document.querySelector(".los").disabled, __t.text(".mindestens")]'),
+    [true, 'Dafür braucht es mindestens 3 Spieler.'],
+    'Zu zweit: Start gesperrt, mit Hinweis',
+  )
+  for (let i = 0; i < 4; i++) {
+    await t.js('__t.klicke(".hinzufuegen")')
+    await warte(20)
+  }
+  gleich(await t.js('[document.querySelectorAll(".aufstellung input").length, !!document.querySelector(".hinzufuegen")]'), [6, false], 'Höchstens sechs Spieler')
+  await t.js(`__t.tippeNamen(${JSON.stringify(NAMEN_6)})`)
+  await t.js('__t.klicke(".los")')
+  await warte(100)
+  gleich(await t.js('[__t.text(".runde h2"), __t.text(".runde .karten"), __t.text(".runde .geber")]'), ['Runde 1 von 10', '1 Karte', 'Gibt: Anna'], 'Zu sechst: 10 Runden, Runde 1 mit 1 Karte, Anna gibt')
+
+  // Runde k: Anna sagt k an und holt k; alle anderen 0/0 → Anna 20 + 10k, die anderen je 20
+  for (let k = 1; k <= 10; k++) {
+    await wizardRegler(t, 'Anna', 'mehr', k)
+    if (k === 3) await t.bild('46-wizard-runde')
+    await t.js('__t.klicke(".runde .weiter")')
+    await warte(60)
+    if (k === 1) {
+      gleich(await t.js('[__t.text(".runde .summe"), document.querySelector(".runde button[aria-label=\\"Anna: 1\\"], .runde output").textContent]'), ['Stiche: 1 von 1 ✓', '1'], 'Stiche sind mit den Ansagen vorbelegt')
+      await wizardRegler(t, 'Ben', 'mehr')
+      gleich(
+        await t.js('[document.querySelector(".runde .weiter").disabled, __t.text(".runde .summe")]'),
+        [true, 'Stiche: 2 von 1 – zusammen müssen es 1 sein'],
+        'Falsche Stichsumme: „Runde abschließen" gesperrt, mit Hinweis',
+      )
+      await wizardRegler(t, 'Ben', 'weniger')
+    }
+    await t.js('__t.klicke(".runde .weiter")')
+    await warte(60)
+    if (k === 2) {
+      gleich(await t.js(rangliste('.gesamt li')), ['1. Anna 70', '2. Ben 40', '2. Cem 40', '2. Dora 40', '2. Emil 40', '2. Fiona 40'], 'Nach 2 Runden: Anna 30 + 40 = 70, die anderen 20 + 20')
+      await t.js('__t.klicke(".rueckgaengig")')
+      await warte(60)
+      gleich(await t.js('[__t.text(".runde h2"), __t.text(".runde .summe")]'), ['Runde 2 von 10', 'Stiche: 2 von 2 ✓'], 'Rückgängig öffnet die Stiche von Runde 2 wieder')
+      await t.js('__t.klicke(".runde .weiter")')
+      await warte(60)
+    }
+  }
+  gleich(
+    await t.js(rangliste('.endstand li')),
+    ['1. Anna 750', '2. Ben 200', '2. Cem 200', '2. Dora 200', '2. Emil 200', '2. Fiona 200'],
+    'Wizard-Endstand nach 10 Runden = Handrechnung (Anna 200 + 550 = 750, die anderen 10 × 20)',
+  )
+  await t.bild('44-wizard-endstand')
+  await t.laden('')
+  gleich(await t.js('__t.staende()[5]'), 'Partie beendet · Endstand ansehen', 'Startmenü: Wizard beendet')
+  await oeffneVerlauf(t, 'Wizard')
+  gleich((await bestenlisteZeilen(t))[0], ['Anna', '1', '1', '750', '750'], 'Wizard-Partie im Verlauf')
+  await schliesseVerlauf(t)
+}
+
+async function phase10(t) {
+  await t.laden('#/phase10')
+  await t.js('__t.tippeNamen(["Anna", "Ben"])')
+  await t.js('__t.klicke(".hinzufuegen")')
+  await warte(20)
+  await t.js('__t.tippeNamen(["Anna", "Ben", "Cem"])')
+  await t.js('__t.klicke(".los")')
+  await warte(100)
+  gleich(await t.js('[...document.querySelectorAll(".runde .phase-text")].map(p => p.textContent)'), ['Phase 1: 2 Drillinge', 'Phase 1: 2 Drillinge', 'Phase 1: 2 Drillinge'], 'Phase 10: alle beginnen mit Phase 1')
+  const klick = (label) => t.js(`document.querySelector('.runde button[aria-label="${label}"]').click()`)
+  // Runde: Anna schafft ihre Phase (0 Punkte), Ben hat eine 1–9 (5), Cem einen Joker (25)
+  for (let r = 1; r <= 10; r++) {
+    await klick(`Anna: Phase ${r} geschafft`)
+    await klick('Ben: Karte 1–9, plus 5')
+    await klick('Cem: Karte Joker, plus 25')
+    await warte(40)
+    if (r === 3) await t.bild('47-phase10-runde')
+    if (r === 1) {
+      await t.send('Page.reload')
+      await t.bereit()
+      gleich(
+        await t.js('[document.querySelector(".geschafft").getAttribute("aria-pressed"), [...document.querySelectorAll(".runde .strafe")].map(s => s.textContent.replace(/\\D+/g, " ").trim())]'),
+        ['true', ['0', '5', '25']],
+        'Halb eingetragene Runde übersteht Neuladen',
+      )
+    }
+    await t.js('__t.klicke(".runde .weiter")')
+    await warte(60)
+    if (r === 1) {
+      await t.js('__t.klicke(".rueckgaengig")')
+      await warte(60)
+      gleich(
+        await t.js('[__t.text(".runde h2"), document.querySelector(".geschafft").getAttribute("aria-pressed")]'),
+        ['Runde 1', 'true'],
+        'Rückgängig holt Runde 1 zum Korrigieren zurück',
+      )
+      await t.js('__t.klicke(".runde .weiter")')
+      await warte(60)
+    }
+    if (r === 2) {
+      gleich(await t.js(rangliste('section[aria-labelledby=stand-titel] li')), ['1. Anna Phase 3 0', '2. Ben Phase 1 10', '3. Cem Phase 1 50'], 'Nach 2 Runden: Anna an Phase 3, Strafpunkte 0 / 10 / 50')
+    }
+  }
+  gleich(
+    await t.js(rangliste('.endstand li')),
+    ['1. Anna Phase 10 ✓ 0', '2. Ben Phase 1 50', '3. Cem Phase 1 250'],
+    'Phase-10-Endstand = Handrechnung (Anna schafft Phase 10; Ben 10 × 5, Cem 10 × 25)',
+  )
+  await t.bild('45-phase10-endstand')
+  await t.laden('')
+  gleich(await t.js('__t.staende()[6]'), 'Partie beendet · Endstand ansehen', 'Startmenü: Phase 10 beendet')
+  await oeffneVerlauf(t, 'Phase 10')
+  gleich(await bestenlisteZeilen(t), [['Anna', '1', '1', '0', '0'], ['Ben', '0', '1', '50', '50'], ['Cem', '0', '1', '250', '250']], 'Phase-10-Partie im Verlauf (wenige Strafpunkte = besser)')
+  await schliesseVerlauf(t)
+}
+
 async function anleitungen(t) {
   await t.laden('#/k')
   await t.js('__t.klicke(".frage")')
@@ -1253,7 +1382,7 @@ async function einstellungenTest(t) {
   // Pixel auf einer Leinwand macht daraus Hex.
   const spielZuWenig = []
   for (const schema of ['hell', 'dunkel']) {
-    for (const id of ['k', 'kx', 'zaehler', 'liste']) {
+    for (const id of ['k', 'kx', 'zaehler', 'liste', 'wizard', 'phase10']) {
       await ladeMit(t, { farbschema: schema }, '#/' + id)
       const v = await t.js(`(() => {
         const p = document.createElement('span'); p.style.color = 'var(--akzent-schrift)'; p.style.backgroundColor = 'var(--akzent)'
@@ -1270,7 +1399,7 @@ async function einstellungenTest(t) {
       }
     }
   }
-  gleich(spielZuWenig, [], 'Spielfarben Kniffel, Kniffel Extreme, Zähler und Rundenliste ≥ 4,5 : 1 in Hell und Dunkel')
+  gleich(spielZuWenig, [], 'Spielfarben aller Würfel- und Kartenblöcke (Kniffel, Extreme, Zähler, Rundenliste, Wizard, Phase 10) ≥ 4,5 : 1 hell und dunkel')
 
   // Bilder zum Anschauen: Startmenü hell und Einstellungen dunkel, je Hauptfarbe
   for (const farbe of HAUPTFARBEN) {
@@ -1430,7 +1559,7 @@ async function kaputteDaten(t) {
   await t.laden('')
   gleich(
     await t.js('__t.staende()'),
-    [null, 'Partie beendet · Endstand ansehen', 'Spielende · -20 Punkte', null, null],
+    [null, 'Partie beendet · Endstand ansehen', 'Spielende · -20 Punkte', null, null, 'Partie beendet · Endstand ansehen', 'Partie beendet · Endstand ansehen'],
     '… Kniffel meldet keine Partie mehr, Kniffel Extreme bleibt unberührt',
   )
 }
@@ -1492,6 +1621,8 @@ try {
   await spielerkartei(t)
   await spielverlauf(t)
   await sicherung(t)
+  await wizard(t)
+  await phase10(t)
   await anleitungen(t)
   await einstellungenTest(t)
   await kaputteDaten(t)

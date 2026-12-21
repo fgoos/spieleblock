@@ -14,6 +14,12 @@ import { spielQ } from './q/zustand.svelte'
 import AnleitungListe from './liste/Anleitung.svelte'
 import SpielListe from './liste/SpielListe.svelte'
 import { spielListe } from './liste/zustand.svelte'
+import AnleitungPhase10 from './phase10/Anleitung.svelte'
+import SpielPhase10 from './phase10/SpielPhase10.svelte'
+import { spielPhase10 } from './phase10/zustand.svelte'
+import AnleitungWizard from './wizard/Anleitung.svelte'
+import SpielWizard from './wizard/SpielWizard.svelte'
+import { spielWizard } from './wizard/zustand.svelte'
 import AnleitungZaehler from './zaehler/Anleitung.svelte'
 import SpielZaehler from './zaehler/SpielZaehler.svelte'
 import { spielZaehler } from './zaehler/zustand.svelte'
@@ -91,6 +97,26 @@ export const SPIELE: readonly SpielEintrag[] = [
     komponente: SpielListe,
     anleitung: AnleitungListe,
     zustand: spielListe,
+  },
+  {
+    id: 'wizard',
+    name: 'Wizard',
+    untertitel: 'Stiche ansagen und zählen, die App rechnet',
+    symbol: 'karten',
+    spielweise: 'Ein Block für alle',
+    komponente: SpielWizard,
+    anleitung: AnleitungWizard,
+    zustand: spielWizard,
+  },
+  {
+    id: 'phase10',
+    name: 'Phase 10',
+    untertitel: 'Phasen und Strafpunkte, die App zählt mit',
+    symbol: 'phasen',
+    spielweise: 'Ein Block für alle',
+    komponente: SpielPhase10,
+    anleitung: AnleitungPhase10,
+    zustand: spielPhase10,
   },
 ]
 
