@@ -4,7 +4,13 @@
 -->
 <script lang="ts">
   import { tick, type Snippet } from 'svelte'
+  import Avatar from './Avatar.svelte'
   import { bereinigeName, MAX_NAME, MAX_SPIELER, standardName } from './spieler'
+  import { gleicherName } from './spielerkartei'
+  import { kartei } from './spielerkartei.svelte'
+
+  /** So viele bekannte Spieler stehen als Knöpfe da (zuletzt gespielte zuerst); alle unter „Verwalten". */
+  const KNOEPFE = 12
 
   let {
     letzteNamen,
@@ -42,8 +48,26 @@
     }
   }
 
+  const bekannte = $derived(kartei.sortiert.slice(0, KNOEPFE))
+  const istDabei = (name: string) => namen.some((n) => gleicherName(n, name))
+
+  /** Bekannten Spieler mit einem Tipp dazunehmen (ins erste leere Feld) oder wieder herausnehmen. */
+  function umschalten(name: string) {
+    const i = namen.findIndex((n) => gleicherName(n, name))
+    if (i >= 0) {
+      if (namen.length > 1) namen.splice(i, 1)
+      else namen[0] = ''
+      return
+    }
+    const leer = namen.findIndex((n) => n.trim() === '')
+    if (leer >= 0) namen[leer] = name
+    else if (namen.length < MAX_SPIELER) namen.push(name)
+  }
+
   function starten(e: SubmitEvent) {
     e.preventDefault()
+    // Neue Namen kommen in die Spielerkartei, bekannte gelten als zuletzt gespielt.
+    kartei.ergaenze(namen.map(bereinigeName))
     onstarten(namen)
   }
 </script>
@@ -51,14 +75,40 @@
 <form class="aufstellung" onsubmit={starten}>
   <h2>Wer spielt mit?</h2>
 
+  {#if bekannte.length > 0}
+    <section class="bekannt" aria-labelledby="bekannt-titel">
+      <div class="bekannt-kopf">
+        <h3 id="bekannt-titel">Bekannte Spieler</h3>
+        <button type="button" class="verwalten" onclick={() => (kartei.offen = true)}>Verwalten</button>
+      </div>
+      <div class="chips">
+        {#each bekannte as s (s.id)}
+          <button type="button" class="chip" aria-pressed={istDabei(s.name)} onclick={() => umschalten(s.name)}>
+            <Avatar name={s.name} farbe={s.farbe} symbol={s.symbol} />
+            <span>{s.name}</span>
+          </button>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
   <!-- eine Karte: je Spieler eine Zeile, „Spieler hinzufügen" als letzte -->
   <div class="liste">
     <ol>
       {#each namen as _, i}
+        {@const bekannt = kartei.finde(namen[i])}
         <li>
-          <label for="name-{i}" class="nr">{i + 1}</label>
+          <!-- bekannter Spieler: sein Kreis; sonst die Nummer -->
+          <label for="name-{i}" class="nr" class:mit-avatar={bekannt !== undefined}>
+            {#if bekannt}
+              <Avatar name={bekannt.name} farbe={bekannt.farbe} symbol={bekannt.symbol} />
+            {:else}
+              {i + 1}
+            {/if}
+          </label>
           <input
             id="name-{i}"
+            aria-label="Name {i + 1}"
             bind:this={felder[i]}
             bind:value={namen[i]}
             placeholder={standardName(i)}
@@ -123,6 +173,9 @@
     gap: 0.6rem;
     padding: 0 0.25rem 0 0.9rem;
     border-bottom: 1px solid var(--linie);
+  }
+  .nr.mit-avatar {
+    background: none;
   }
   .nr {
     flex: 0 0 1.75rem;
@@ -197,6 +250,64 @@
   .liste > ol:last-child li:last-child {
     border-bottom: 0;
   }
+  /* Bekannte Spieler als Knöpfe */
+  .bekannt {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .bekannt-kopf {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0.25rem;
+  }
+  h3 {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--tinte-leise);
+  }
+  .verwalten {
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--tisch);
+    font: inherit;
+    font-weight: 600;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0.25rem 0.9rem 0.25rem 0.4rem;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    background: var(--karte);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+  }
+  .chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--akzent-schrift);
+    background: color-mix(in srgb, var(--akzent) 12%, var(--karte));
+  }
+  .chip:active {
+    transform: scale(0.97);
+  }
+
   .los {
     height: 3.25rem;
     margin-top: 0.25rem;

@@ -76,7 +76,11 @@ src/
                          Würfelblock – regeln.ts (rein, mit Speicherformat), zustand, Oberfläche
   games/liste/           Rundenliste (Punkte je Runde, meiste oder wenigste gewinnen); eigener
                          Ziffernblock mit ± (ZahlEingabe.svelte), weil die iPhone-Zahlentastatur kein Minus hat
-  lib/Aufstellung.svelte „Wer spielt mit?" für alle Spiele mit Namen; lib/spieler.ts: Namen-Regeln
+  lib/Aufstellung.svelte „Wer spielt mit?" für alle Spiele mit Namen (mit Knöpfen für bekannte
+                         Spieler); lib/spieler.ts: Namen-Regeln
+  lib/spielerkartei.ts   bekannte Spieler mit Farbe + Symbol – rein + getestet; .svelte.ts speichert
+                         unter „app:spieler" (Doppelpunkt: nie eine Spiel-ID); SpielerDialog.svelte
+                         = „Spieler verwalten", Avatar.svelte = Farbkreis
   lib/rangliste.ts       Plätze nach Punkten, Gleichstand teilt den Platz
   lib/speicher.ts        IndexedDB (DB-Name mit App-Präfix), Schlüssel = Spiel-ID
   lib/gespeichert.svelte.ts  Wert, der bei jeder Änderung gespeichert wird

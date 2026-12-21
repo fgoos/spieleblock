@@ -3,6 +3,8 @@
   import Start from './Start.svelte'
   import { findeSpiel } from './games'
   import SpielRahmen from './lib/SpielRahmen.svelte'
+  import SpielerDialog from './lib/SpielerDialog.svelte'
+  import { kartei } from './lib/spielerkartei.svelte'
   import UpdateHinweis from './lib/UpdateHinweis.svelte'
   import { router } from './lib/router.svelte'
 
@@ -22,6 +24,10 @@
   </SpielRahmen>
 {:else}
   <Start />
+{/if}
+
+{#if kartei.offen}
+  <SpielerDialog />
 {/if}
 
 <UpdateHinweis />

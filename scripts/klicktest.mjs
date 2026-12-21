@@ -755,6 +755,114 @@ async function rundenliste(t) {
   )
 }
 
+// ---------------------------------------------------------------------------
+// AP14: Spielerkartei (bekannte Spieler mit Farbe und Symbol)
+
+const chipNamen = (t) => t.js('[...document.querySelectorAll(".chip span:not(.avatar)")].map(s => s.textContent.trim())')
+const gedrueckteChips = (t) => t.js('[...document.querySelectorAll(".chip[aria-pressed=true] span:not(.avatar)")].map(s => s.textContent.trim())')
+const aufstellungNamen = (t) => t.js('[...document.querySelectorAll(".aufstellung input")].map(i => i.value)')
+async function tippeChip(t, name) {
+  await t.js(`[...document.querySelectorAll(".chip")].find(c => c.querySelector("span:not(.avatar)").textContent.trim() === ${JSON.stringify(name)}).click()`)
+  await warte(40)
+}
+const verwaltungOffen = (t) => t.js('!!document.querySelector("dialog.spieler-dialog[open]")')
+async function bearbeite(t, name) {
+  await t.js(`[...document.querySelectorAll("dialog.spieler-dialog .eintrag")].find(e => e.querySelector(".name").textContent === ${JSON.stringify(name)}).click()`)
+  await warte(60)
+}
+async function setzeKarteiName(t, name) {
+  await t.js(`(() => { const e = document.querySelector("#spieler-name"); e.value = ${JSON.stringify(name)}; e.dispatchEvent(new Event("input", { bubbles: true })) })()`)
+  await warte(20)
+}
+
+async function spielerkartei(t) {
+  await t.laden('#/zaehler')
+  gleich(await aufstellungNamen(t), ['Anna', 'Ben'], 'Aufstellung mit den letzten Namen')
+  const chips = await chipNamen(t)
+  gleich(['Anna', 'Ben', 'Cem'].every((n) => chips.includes(n)), true, 'Gespielte Namen stehen als bekannte Spieler bereit')
+  gleich(await gedrueckteChips(t), ['Anna', 'Ben'].filter((n) => chips.includes(n)).sort((a, b) => chips.indexOf(a) - chips.indexOf(b)), '… wer schon eingetragen ist, ist markiert')
+
+  // leere Aufstellung, dann drei Tipps
+  await t.js('[...document.querySelectorAll(".entfernen")].at(-1).click()')
+  await warte(30)
+  await t.js('__t.tippeNamen([""])')
+  gleich(await aufstellungNamen(t), [''], 'Aufstellung geleert')
+  for (const name of ['Cem', 'Anna', 'Ben']) await tippeChip(t, name)
+  gleich(await aufstellungNamen(t), ['Cem', 'Anna', 'Ben'], 'Drei bekannte Spieler mit drei Tipps aufgestellt')
+  gleich(await t.js('document.querySelectorAll(".aufstellung .nr.mit-avatar").length'), 3, '… jeder mit seinem Farbkreis statt der Nummer')
+  await t.bild('37-aufstellung-bekannte')
+  await tippeChip(t, 'Anna')
+  gleich(await aufstellungNamen(t), ['Cem', 'Ben'], 'Nochmal tippen nimmt Anna wieder heraus')
+
+  // Verwalten: umbenennen, Farbe, Symbol
+  await t.js('__t.klicke(".verwalten")')
+  await warte(100)
+  gleich(await verwaltungOffen(t), true, '„Verwalten" öffnet die Spielerliste')
+  await t.bild('38-spieler-verwalten')
+  await bearbeite(t, 'Cem')
+  await setzeKarteiName(t, 'Cemal')
+  await t.js('document.querySelector("dialog.spieler-dialog .farbe[aria-label=Pink]").click()')
+  await t.js(`[...document.querySelectorAll("dialog.spieler-dialog .symbol")].find(b => b.textContent.trim() === "🦊").click()`)
+  await warte(40)
+  await t.bild('39-spieler-bearbeiten')
+  await t.js('__t.klicke("dialog.spieler-dialog .fertig")')
+  await warte(80)
+  gleich(
+    [await verwaltungOffen(t), await t.js('(() => { const c = [...document.querySelectorAll(".chip")].find(c => c.textContent.includes("Cemal")); return c ? [c.querySelector(".avatar").textContent.trim(), c.querySelector(".avatar").style.background] : null })()')],
+    [false, ['🦊', 'rgb(173, 20, 87)']],
+    'Umbenannt in Cemal, Farbe Pink, Symbol Fuchs',
+  )
+
+  // doppelter Name wird abgelehnt
+  await t.js('__t.klicke(".verwalten")')
+  await warte(100)
+  await bearbeite(t, 'Ben')
+  await setzeKarteiName(t, 'anna')
+  await t.js('__t.klicke("dialog.spieler-dialog .fertig")')
+  await warte(60)
+  gleich(
+    [await verwaltungOffen(t), await t.js('document.querySelector("dialog.spieler-dialog .fehler")?.textContent.trim() ?? null')],
+    [true, '„anna" gibt es schon.'],
+    'Doppelter Name (andere Schreibweise) wird abgelehnt, das Fenster bleibt offen',
+  )
+  await setzeKarteiName(t, 'Ben')
+  await t.js('__t.klicke("dialog.spieler-dialog .fertig")')
+  await warte(80)
+  gleich(await verwaltungOffen(t), false, '… mit dem alten Namen schließt es wieder')
+
+  // neuer Name beim Start kommt von selbst in die Kartei
+  await t.js('__t.tippeNamen(["Dora", "Ben"])')
+  await t.js('__t.klicke(".los")')
+  await warte(100)
+  t.confirmAntwort = true
+  await t.js('__t.klicke(".beenden")')
+  await warte(80)
+  gleich((await chipNamen(t)).slice(0, 2).sort(), ['Ben', 'Dora'], 'Neuer Name Dora ist nach dem Start bekannt; zuletzt Gespielte stehen vorn')
+
+  await t.send('Page.reload')
+  await t.bereit()
+  const nachReload = await chipNamen(t)
+  gleich([nachReload.includes('Dora'), nachReload.includes('Cemal'), nachReload.includes('Cem')], [true, true, false], 'Spielerliste übersteht Neuladen')
+
+  // löschen
+  await t.js('__t.klicke(".verwalten")')
+  await warte(100)
+  await bearbeite(t, 'Cemal')
+  await t.js('__t.klicke("dialog.spieler-dialog .loeschen")')
+  await warte(60)
+  await t.js('__t.klicke("dialog.spieler-dialog .fertig")')
+  await warte(80)
+  gleich((await chipNamen(t)).includes('Cemal'), false, 'Cemal aus der Liste gelöscht')
+
+  // auch aus den Einstellungen erreichbar
+  await t.laden('#/einstellungen')
+  await t.js('__t.klicke(".spieler-knopf")')
+  await warte(100)
+  gleich(await verwaltungOffen(t), true, 'Einstellungen: „Spieler verwalten" öffnet dieselbe Liste')
+  await t.js('__t.klicke("dialog.spieler-dialog .fertig")')
+  await warte(60)
+}
+
 async function anleitungen(t) {
   await t.laden('#/k')
   await t.js('__t.klicke(".frage")')
@@ -1191,6 +1299,7 @@ try {
   await qwixx(t)
   await zaehler(t)
   await rundenliste(t)
+  await spielerkartei(t)
   await anleitungen(t)
   await einstellungenTest(t)
   await kaputteDaten(t)

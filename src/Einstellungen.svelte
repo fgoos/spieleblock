@@ -13,6 +13,7 @@
     TEXTGROESSEN,
   } from './lib/einstellungen'
   import { einstellungen } from './lib/einstellungen.svelte'
+  import { kartei } from './lib/spielerkartei.svelte'
 </script>
 
 <div class="einstellungen">
@@ -79,6 +80,14 @@
       {einstellungen.spaltenOhneWischen} Spieler nebeneinander, bei mehr wischt man seitlich.
     </p>
   </fieldset>
+
+  <section class="spieler" aria-labelledby="spieler-legende">
+    <h2 id="spieler-legende">Spieler</h2>
+    <button class="spieler-knopf" onclick={() => (kartei.offen = true)}>
+      Spieler verwalten <span class="anzahl">{kartei.spieler.length}</span>
+    </button>
+    <p class="erklaerung">Namen, Farben und Symbole der bekannten Spieler.</p>
+  </section>
 
   <p class="fuss">Gilt sofort für alle Spiele, nur auf diesem Gerät.</p>
 </div>
@@ -214,6 +223,33 @@
     line-height: 1;
   }
 
+  .spieler {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .spieler h2 {
+    margin: 0 0 0 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .spieler-knopf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.25rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 1.1rem;
+    background: var(--karte);
+    color: var(--tisch);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+  }
+  .anzahl {
+    color: var(--tinte-leise);
+    font-weight: 500;
+  }
   .erklaerung,
   .fuss {
     margin: 0 0.25rem;
