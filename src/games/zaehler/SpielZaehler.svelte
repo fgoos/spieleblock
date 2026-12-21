@@ -15,7 +15,7 @@
   const jemandVorn = $derived(z.plaetze.some((p) => p > 1))
 
   function beenden() {
-    if (confirm('Zählung beenden? Die Punkte gehen verloren.')) z.beenden()
+    if (confirm(z.status ? 'Zählung beenden? Das Ergebnis kommt in den Spielverlauf.' : 'Zählung beenden?')) z.beenden()
   }
 </script>
 

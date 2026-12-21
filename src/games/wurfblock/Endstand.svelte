@@ -1,6 +1,7 @@
 <!-- Erscheint, sobald alle Blöcke voll sind. Rückgängig bleibt möglich (unten). -->
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { verlauf } from '../../lib/verlauf.svelte'
   import type { Partie } from './partie'
   import type { WurfblockZustand } from './zustand.svelte'
 
@@ -28,6 +29,7 @@
     <button class="haupt" onclick={() => zustand.starten(zustand.letzteNamen)}>Nochmal spielen</button>
     <button onclick={() => zustand.beenden()}>Andere Spieler</button>
   </div>
+  <button class="zum-verlauf" onclick={() => (verlauf.offen = true)}>Verlauf &amp; Bestenliste ansehen</button>
 </section>
 
 <style>
@@ -109,5 +111,13 @@
   }
   button:active {
     transform: scale(0.98);
+  }
+  .zum-verlauf {
+    flex: none;
+    min-height: 2.75rem;
+    border: 0;
+    background: none;
+    color: var(--tisch);
+    font-weight: 600;
   }
 </style>

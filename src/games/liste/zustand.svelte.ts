@@ -3,6 +3,8 @@
 // geprüft wird in regeln.ts.
 import { Gespeichert } from '../../lib/gespeichert.svelte'
 import { bitteUmDauerhaftenSpeicher } from '../../lib/speicher'
+import { ergebnis } from '../../lib/verlauf'
+import { neuePartieId, verlauf } from '../../lib/verlauf.svelte'
 import {
   ausSpeicher,
   type DatenL,
@@ -73,8 +75,17 @@ class ZustandListe {
     this.#daten.setzen({ ...this.#daten.wert, wenigerGewinnt })
   }
 
-  /** Zurück zur Aufstellung; die Namen bleiben als Vorschlag. */
+  /** Zurück zur Aufstellung; die Namen bleiben als Vorschlag. Steht etwas drin, kommt das Ergebnis in den Spielverlauf. */
   beenden() {
+    const l = this.liste
+    if (l && this.status !== null) {
+      verlauf.melde({
+        id: neuePartieId(),
+        spiel: 'liste',
+        wenigerGewinnt: this.wenigerGewinnt,
+        spieler: ergebnis(l.spieler, summen(l), this.wenigerGewinnt),
+      })
+    }
     this.#daten.setzen({ ...this.#daten.wert, liste: null })
   }
 }

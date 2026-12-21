@@ -37,6 +37,8 @@ export const istChipSchritt = (s: Schritt<string>): s is ChipSchritt => 'chip' i
 export type Spielstand<F extends string = string> = {
   readonly partie: Partie<F>
   readonly verlauf: readonly Schritt<F>[]
+  /** Kennung der Partie für den Spielverlauf (lib/verlauf.ts); ältere Partien haben noch keine. */
+  readonly id?: string
 }
 
 /** Der Spielablauf für ein bestimmtes Regelwerk. */
@@ -121,7 +123,7 @@ export function partieLogik<F extends string>(rw: Regelwerk<F>) {
     const vorher = s.partie.bloecke[spieler]?.[feld] ?? null
     const partie = setzeWert(s.partie, spieler, feld, wert)
     if (vorher === wert) return s
-    return { partie, verlauf: [...s.verlauf, { spieler, feld, vorher, nachher: wert }] }
+    return { ...s, partie, verlauf: [...s.verlauf, { spieler, feld, vorher, nachher: wert }] }
   }
 
   /** Setzt einen Zusatzwurf-Chip ein; wirft, wenn das gerade nicht erlaubt ist. */
@@ -132,7 +134,7 @@ export function partieLogik<F extends string>(rw: Regelwerk<F>) {
       const bisher = s.partie.chips?.[i] ?? []
       return i === spieler ? [...bisher, zug] : bisher
     })
-    return { partie: { ...s.partie, chips }, verlauf: [...s.verlauf, { spieler, chip: true }] }
+    return { ...s, partie: { ...s.partie, chips }, verlauf: [...s.verlauf, { spieler, chip: true }] }
   }
 
   /** Nimmt die letzte Änderung zurück (Eintrag oder Chip). Ohne Verlauf bleibt alles, wie es ist. */
@@ -142,9 +144,9 @@ export function partieLogik<F extends string>(rw: Regelwerk<F>) {
     const verlauf = s.verlauf.slice(0, -1)
     if (istChipSchritt(letzter)) {
       const chips = (s.partie.chips ?? []).map((c, i) => (i === letzter.spieler ? c.slice(0, -1) : c))
-      return { partie: { ...s.partie, chips }, verlauf }
+      return { ...s, partie: { ...s.partie, chips }, verlauf }
     }
-    return { partie: setzeWert(s.partie, letzter.spieler, letzter.feld, letzter.vorher), verlauf }
+    return { ...s, partie: setzeWert(s.partie, letzter.spieler, letzter.feld, letzter.vorher), verlauf }
   }
 
   return {

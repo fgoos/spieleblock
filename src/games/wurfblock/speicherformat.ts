@@ -53,6 +53,7 @@ export function ausSpeicher<F extends string>(rw: Regelwerk<F>, roh: unknown): D
     if (chips !== undefined && (!Array.isArray(chips) || chips.length !== spieler.length || !chips.every(istChipListe)))
       return null
     if (!x.verlauf.every((s) => istSchritt(s, spieler.length))) return null
+    if (x.id !== undefined && (!istText(x.id) || x.id === '')) return null
     return x as Spielstand<F>
   }
 

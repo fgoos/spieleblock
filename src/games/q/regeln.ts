@@ -156,7 +156,11 @@ export function beschreibe(aktion: Aktion): string {
 // Speichern: Formatversion + Aktionen; beim Laden wird nachgespielt (= geprüft)
 
 export const FORMAT_VERSION = 1
-export type DatenQ = { readonly aktionen: readonly Aktion[] }
+export type DatenQ = {
+  readonly aktionen: readonly Aktion[]
+  /** Kennung der Partie für den Spielverlauf (lib/verlauf.ts); ältere Partien haben noch keine. */
+  readonly id?: string
+}
 export const LEER_Q: DatenQ = { aktionen: [] }
 export const zuSpeicher = (daten: DatenQ) => ({ version: FORMAT_VERSION, ...daten })
 
@@ -180,5 +184,5 @@ export function ausSpeicher(roh: unknown): DatenQ | null {
   } catch {
     return null
   }
-  return { aktionen: r.aktionen }
+  return typeof r.id === 'string' && r.id !== '' ? { aktionen: r.aktionen, id: r.id } : { aktionen: r.aktionen }
 }

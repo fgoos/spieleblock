@@ -42,7 +42,7 @@
   }
 
   function beenden() {
-    if (confirm('Liste beenden? Die Punkte gehen verloren.')) z.beenden()
+    if (confirm(z.status ? 'Liste beenden? Das Ergebnis kommt in den Spielverlauf.' : 'Liste beenden?')) z.beenden()
   }
 </script>
 

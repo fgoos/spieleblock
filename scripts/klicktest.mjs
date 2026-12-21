@@ -863,6 +863,115 @@ async function spielerkartei(t) {
   await warte(60)
 }
 
+// ---------------------------------------------------------------------------
+// AP15: Spielverlauf und Bestenliste
+
+const verlaufOffen = (t) => t.js('!!document.querySelector("dialog.verlauf-dialog[open]")')
+const verlaufSpiele = (t) => t.js('[...document.querySelectorAll("dialog.verlauf-dialog .spiel-wahl")].map(b => b.textContent.trim())')
+const bestenlisteZeilen = (t) =>
+  t.js('[...document.querySelectorAll("dialog.verlauf-dialog .bestenliste tbody tr")].map(r => [r.querySelector(".name").textContent.trim(), ...[...r.querySelectorAll("td")].map(td => td.textContent.trim())])')
+const partienListe = (t) =>
+  t.js('[...document.querySelectorAll("dialog.verlauf-dialog .partien > li")].map(li => [...li.querySelectorAll(".ergebnis li")].map(x => x.textContent.replace(/\\s+/g, " ").trim()))')
+async function oeffneVerlauf(t, spiel) {
+  await t.laden('')
+  await t.js('__t.klicke(".verlauf-knopf")')
+  await warte(100)
+  if (spiel) {
+    await t.js(`[...document.querySelectorAll("dialog.verlauf-dialog .spiel-wahl")].find(b => b.textContent.trim() === ${JSON.stringify(spiel)}).click()`)
+    await warte(40)
+  }
+}
+async function schliesseVerlauf(t) {
+  await t.js('__t.klicke("dialog.verlauf-dialog .fertig")')
+  await warte(60)
+}
+/** Eine Zähler-Partie Anna gegen Ben (Schrittweite 5), danach beenden = in den Verlauf. */
+async function zaehlerPartie(t, anna, ben) {
+  await t.laden('#/zaehler')
+  await t.js('__t.tippeNamen(["Anna", "Ben"])')
+  await t.js('__t.klicke(".los")')
+  await warte(80)
+  await zaehlerSchritt(t, 5)
+  for (let i = 0; i < anna / 5; i++) await zaehlerTippe(t, 'Anna', 'plus')
+  for (let i = 0; i < ben / 5; i++) await zaehlerTippe(t, 'Ben', 'plus')
+  t.confirmAntwort = true
+  await t.js('__t.klicke(".beenden")')
+  await warte(80)
+}
+
+async function spielverlauf(t) {
+  await t.laden('')
+  gleich(await t.js('__t.text(".verlauf-knopf .untertext")'), '5 Partien', 'Startmenü: 5 fertige Partien im Verlauf (je Spiel eine)')
+  await oeffneVerlauf(t)
+  gleich(await verlaufOffen(t), true, '„Verlauf & Bestenliste" öffnet sich')
+  gleich(await verlaufSpiele(t), ['Kniffel', 'Kniffel Extreme', 'Qwixx', 'Zähler', 'Rundenliste'], '… mit allen fünf Spielen')
+  gleich(
+    [await partienListe(t), await bestenlisteZeilen(t)],
+    [[['1. Rot 288', '2. Blau 189']], [['Rot', '1', '1', '288', '288'], ['Blau', '0', '1', '189', '189']]],
+    'Kniffel: genau eine Partie (288 / 189), obwohl sie nach dem Ende per Rückgängig wieder offen war und korrigiert wurde',
+  )
+  await t.bild('40-verlauf')
+  await schliesseVerlauf(t)
+
+  await oeffneVerlauf(t, 'Qwixx')
+  gleich(await bestenlisteZeilen(t), [['Du', '–', '1', '-20', '-20']], 'Qwixx: nur das eigene Ergebnis (−20), ohne Siege; die 70 fiel per Rückgängig wieder heraus')
+  await schliesseVerlauf(t)
+  await oeffneVerlauf(t, 'Rundenliste')
+  gleich(
+    (await bestenlisteZeilen(t)).map((z) => [z[0], z[1], z[4]]),
+    [['Ben', '1', '30'], ['Cem', '0', '48'], ['Anna', '0', '55']],
+    'Rundenliste mit „wenigste gewinnen": Ben vorn, Rekord = niedrigste Punktzahl',
+  )
+  await schliesseVerlauf(t)
+
+  // alte Zähler-Partie löschen, dann drei neue mit bekannter Rechnung
+  await oeffneVerlauf(t, 'Zähler')
+  t.confirmAntwort = true
+  await t.js('document.querySelector("dialog.verlauf-dialog .partien .weg").click()')
+  await warte(60)
+  gleich(await verlaufSpiele(t), ['Kniffel', 'Kniffel Extreme', 'Qwixx', 'Rundenliste'], 'Partie gelöscht: Zähler hat keinen Eintrag mehr')
+  await schliesseVerlauf(t)
+
+  await zaehlerPartie(t, 20, 15)
+  await zaehlerPartie(t, 5, 30)
+  await zaehlerPartie(t, 10, 10)
+  await oeffneVerlauf(t, 'Zähler')
+  // Handrechnung: Anna 20/5/10 → Siege P1 + Gleichstand P3 = 2, Schnitt 35/3 ≈ 11,7, Rekord 20
+  //               Ben 15/30/10 → Siege P2 + Gleichstand P3 = 2, Schnitt 55/3 ≈ 18,3, Rekord 30
+  const erwartet = [['Ben', '2', '3', '18,3', '30'], ['Anna', '2', '3', '11,7', '20']]
+  gleich(await bestenlisteZeilen(t), erwartet, 'Bestenliste nach drei Partien = Handrechnung (Siege, Partien, Schnitt, Rekord)')
+  gleich(
+    await partienListe(t),
+    [['1. Anna 10', '1. Ben 10'], ['1. Ben 30', '2. Anna 5'], ['1. Anna 20', '2. Ben 15']],
+    'Letzte Partien: neueste zuerst, Gleichstand teilt Platz 1',
+  )
+  await t.bild('41-verlauf-zaehler')
+  await schliesseVerlauf(t)
+
+  await t.send('Page.reload')
+  await t.bereit()
+  await oeffneVerlauf(t, 'Zähler')
+  gleich(await bestenlisteZeilen(t), erwartet, 'Verlauf übersteht Neuladen')
+  await schliesseVerlauf(t)
+  gleich(await t.js('__t.text(".verlauf-knopf .untertext")'), '7 Partien', 'Startmenü zählt jetzt 7 Partien')
+
+  await t.bildschirm(360, 780)
+  await ladeMit(t, { farbschema: 'hell', textgroesse: 'sehr-gross' }, '')
+  await oeffneVerlauf(t, 'Zähler')
+  gleich(
+    await t.js('(() => { const f = document.querySelector("dialog.verlauf-dialog .flaeche"); return f.scrollWidth <= f.clientWidth })()'),
+    true,
+    'Verlauf sehr groß auf 360 px: nichts ragt seitlich heraus',
+  )
+  gleich(await ragtHeraus(t, 'dialog.verlauf-dialog .bestenliste td, dialog.verlauf-dialog .ergebnis .punkte'), [], '… Zahlen passen in ihre Spalten')
+  await t.bild('42-verlauf-sehr-gross-360')
+  await schliesseVerlauf(t)
+  await t.js(`localStorage.removeItem(${JSON.stringify(`${APP.speicherPraefix}einstellungen`)}); true`)
+  await t.bildschirm(390, 844)
+  await t.send('Page.reload')
+  await t.bereit()
+}
+
 async function anleitungen(t) {
   await t.laden('#/k')
   await t.js('__t.klicke(".frage")')
@@ -1300,6 +1409,7 @@ try {
   await zaehler(t)
   await rundenliste(t)
   await spielerkartei(t)
+  await spielverlauf(t)
   await anleitungen(t)
   await einstellungenTest(t)
   await kaputteDaten(t)

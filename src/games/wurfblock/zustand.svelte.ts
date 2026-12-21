@@ -5,17 +5,21 @@
 // Gerechnet und geprüft wird hier nichts – das machen partie.ts und speicherformat.ts.
 import { Gespeichert } from '../../lib/gespeichert.svelte'
 import { bitteUmDauerhaftenSpeicher } from '../../lib/speicher'
+import { ergebnis } from '../../lib/verlauf'
+import { neuePartieId, verlauf } from '../../lib/verlauf.svelte'
 import { partieLogik } from './partie'
 import type { Regelwerk } from './regelwerk'
 import { ausSpeicher, type Daten, LEER, zuSpeicher } from './speicherformat'
 
 export class WurfblockZustand {
+  readonly spielId: string
   readonly regelwerk: Regelwerk
   readonly logik: ReturnType<typeof partieLogik<string>>
   #daten: Gespeichert<Daten>
 
   /** @param id Spiel-ID, zugleich Speicher-Schlüssel – nie ändern. */
   constructor(id: string, regelwerk: Regelwerk) {
+    this.spielId = id
     this.regelwerk = regelwerk
     this.logik = partieLogik(regelwerk)
     this.#daten = new Gespeichert<Daten>(id, LEER, (roh) => ausSpeicher(regelwerk, roh), zuSpeicher)
@@ -47,7 +51,7 @@ export class WurfblockZustand {
   }
 
   starten(namen: readonly string[]) {
-    this.#daten.setzen({ stand: this.logik.starte(namen), letzteNamen: [...namen] })
+    this.#daten.setzen({ stand: { ...this.logik.starte(namen), id: neuePartieId() }, letzteNamen: [...namen] })
     bitteUmDauerhaftenSpeicher()
   }
 
@@ -55,19 +59,51 @@ export class WurfblockZustand {
     const stand = this.stand
     if (!stand) return
     const neu = this.logik.aendere(stand, spieler, feld, wert)
-    if (neu !== stand) this.#daten.setzen({ ...this.#daten.wert, stand: neu })
+    if (neu !== stand) {
+      this.#daten.setzen({ ...this.#daten.wert, stand: neu })
+      this.#melde()
+    }
   }
 
   chipEinsetzen(spieler: number) {
     const stand = this.stand
     if (!stand || !this.logik.kannChipEinsetzen(stand.partie, spieler)) return
     this.#daten.setzen({ ...this.#daten.wert, stand: this.logik.setzeChip(stand, spieler) })
+    this.#melde()
   }
 
   rueckgaengig() {
     const stand = this.stand
     if (!stand || stand.verlauf.length === 0) return
     this.#daten.setzen({ ...this.#daten.wert, stand: this.logik.rueckgaengig(stand) })
+    this.#melde()
+  }
+
+  /**
+   * Spielverlauf: Ist die Partie fertig, steht sie mit ihrem aktuellen Stand drin; ist sie per
+   * Rückgängig wieder offen, fliegt sie heraus. Ältere Partien ohne ID bekommen hier eine.
+   */
+  #melde() {
+    let stand = this.stand
+    if (!stand) return
+    if (!this.logik.istPartieFertig(stand.partie)) {
+      if (stand.id) verlauf.zurueckziehen(stand.id)
+      return
+    }
+    if (!stand.id) {
+      stand = { ...stand, id: neuePartieId() }
+      this.#daten.setzen({ ...this.#daten.wert, stand })
+    }
+    const p = stand.partie
+    verlauf.melde({
+      id: stand.id!,
+      spiel: this.spielId,
+      wenigerGewinnt: false,
+      spieler: ergebnis(
+        p.spieler,
+        p.bloecke.map((b) => this.logik.gesamt(b)),
+      ),
+    })
   }
 
   beenden() {

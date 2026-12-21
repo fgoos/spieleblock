@@ -3,6 +3,8 @@
 // geprüft wird in regeln.ts.
 import { Gespeichert } from '../../lib/gespeichert.svelte'
 import { bitteUmDauerhaftenSpeicher } from '../../lib/speicher'
+import { ergebnis } from '../../lib/verlauf'
+import { neuePartieId, verlauf } from '../../lib/verlauf.svelte'
 import {
   ausSpeicher,
   type DatenZ,
@@ -69,8 +71,12 @@ class ZustandZaehler {
     }
   }
 
-  /** Zurück zur Aufstellung; die Namen bleiben als Vorschlag. */
+  /** Zurück zur Aufstellung; die Namen bleiben als Vorschlag. Wurde gezählt, kommt das Ergebnis in den Spielverlauf. */
   beenden() {
+    const z = this.zaehlung
+    if (z && z.verlauf.length > 0) {
+      verlauf.melde({ id: neuePartieId(), spiel: 'zaehler', wenigerGewinnt: false, spieler: ergebnis(z.spieler, punkte(z)) })
+    }
     this.#daten.setzen({ ...this.#daten.wert, zaehlung: null })
   }
 }

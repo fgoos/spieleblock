@@ -58,6 +58,7 @@ src/
   App.svelte             wählt Startmenü oder Spiel anhand der Adresse
   Start.svelte           Startmenü mit Spielkacheln, Zahnrad (Einstellungen) + Versionsanzeige
   Einstellungen.svelte   hell/dunkel, Hauptfarbe (Töne in app.css) und Textgröße; Adresse #/einstellungen
+  Verlauf.svelte         „Verlauf & Bestenliste" (Vollbild-Fenster, aus Startmenü und Endstand)
   games/index.ts         Spieleliste (Registry)
   games/<id>/            ein Ordner pro Spiel (k = Kniffel, kx = Kniffel Extreme, q = Qwixx, zaehler = Zähler, liste = Rundenliste)
   games/wurfblock/       gemeinsamer Block für Kniffel-artige Spiele (k, kx):
@@ -81,6 +82,9 @@ src/
   lib/spielerkartei.ts   bekannte Spieler mit Farbe + Symbol – rein + getestet; .svelte.ts speichert
                          unter „app:spieler" (Doppelpunkt: nie eine Spiel-ID); SpielerDialog.svelte
                          = „Spieler verwalten", Avatar.svelte = Farbkreis
+  lib/verlauf.ts         fertige Partien + Bestenliste – rein + getestet; .svelte.ts speichert unter
+                         „app:verlauf". Spiele melden: Würfelblock/Qwixx bei Spielende (Partie-ID; per
+                         Rückgängig wieder offen → zurueckziehen), Zähler/Rundenliste beim Beenden
   lib/rangliste.ts       Plätze nach Punkten, Gleichstand teilt den Platz
   lib/speicher.ts        IndexedDB (DB-Name mit App-Präfix), Schlüssel = Spiel-ID
   lib/gespeichert.svelte.ts  Wert, der bei jeder Änderung gespeichert wird

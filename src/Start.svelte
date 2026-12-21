@@ -7,6 +7,7 @@
   import { SPIELE } from './games'
   import SpielSymbol from './lib/SpielSymbol.svelte'
   import { EINSTELLUNGEN_LINK, spielLink } from './lib/route'
+  import { verlauf } from './lib/verlauf.svelte'
   import { versionText } from './lib/version'
 
   // Spiele mit gespeicherter Partie (läuft noch oder Endstand) stehen oben; Antippen setzt sie fort.
@@ -64,6 +65,26 @@
         </a>
       {/each}
     </nav>
+  </section>
+
+  <section aria-labelledby="titel-verlauf">
+    <h2 class="abschnitt" id="titel-verlauf">Verlauf</h2>
+    <button class="verlauf-knopf" onclick={() => (verlauf.offen = true)}>
+      <svg class="pokal" viewBox="0 0 30 30" aria-hidden="true">
+        <path d="M9 4h12v7a6 6 0 0 1-12 0zM9 7H5v2a4 4 0 0 0 4 4M21 7h4v2a4 4 0 0 1-4 4M15 17v5M10 26h10M12 22h6v4h-6z" />
+      </svg>
+      <span class="text">
+        <span class="name">Verlauf &amp; Bestenliste</span>
+        <span class="untertext"
+          >{verlauf.eintraege.length === 0
+            ? 'Noch keine fertige Partie'
+            : `${verlauf.eintraege.length} ${verlauf.eintraege.length === 1 ? 'Partie' : 'Partien'}`}</span
+        >
+      </span>
+      <svg class="pfeil" viewBox="0 0 10 16" aria-hidden="true">
+        <path d="M2 2l6 6-6 6" />
+      </svg>
+    </button>
   </section>
 
   <footer>Version {versionText}</footer>
@@ -127,6 +148,42 @@
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--tisch);
+  }
+  /* Verlauf: dieselbe Zeile wie „Weiterspielen", als eigene Karte */
+  .verlauf-knopf {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    min-height: 4.5rem;
+    padding: 0.6rem 1rem;
+    color: inherit;
+    border: 0;
+    border-radius: 1.375rem;
+    background: var(--karte);
+    font: inherit;
+    text-align: left;
+  }
+  .pokal {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    fill: none;
+    stroke: var(--tisch);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .verlauf-knopf:active {
+    background: var(--glas);
+  }
+  .verlauf-knopf .name {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .untertext {
+    font-size: 0.875rem;
+    color: var(--tinte-leise);
   }
   .pfeil {
     flex: none;
