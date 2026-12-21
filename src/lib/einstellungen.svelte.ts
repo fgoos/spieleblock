@@ -46,14 +46,15 @@ class EinstellungenZustand {
 export const einstellungen = new EinstellungenZustand()
 
 /**
- * Setzt Farbschema und Textgröße am <html>-Element (app.css hängt daran) und färbt die
- * Statusleiste passend zum Hintergrund.
+ * Setzt Farbschema, Hauptfarbe und Textgröße am <html>-Element (app.css hängt daran) und färbt
+ * die Statusleiste passend zum Hintergrund.
  */
 function wendeAn(): void {
   if (!systemDunkel) return
-  const { farbschema, textgroesse } = einstellungen.wert
+  const { farbschema, hauptfarbe, textgroesse } = einstellungen.wert
   const html = document.documentElement
   html.dataset.schema = wirksamesSchema(farbschema, systemDunkel.matches)
+  html.dataset.hauptfarbe = hauptfarbe
   html.style.fontSize = `${TEXTGROESSE_PROZENT[textgroesse]}%`
   const papier = getComputedStyle(html).getPropertyValue('--papier').trim()
   if (papier) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', papier)

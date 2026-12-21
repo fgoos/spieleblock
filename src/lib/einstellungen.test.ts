@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   FARBSCHEMATA,
+  HAUPTFARBEN,
   leseEinstellungen,
   SPALTEN_OHNE_WISCHEN,
   STANDARD,
@@ -10,17 +11,28 @@ import {
 } from './einstellungen'
 
 describe('leseEinstellungen', () => {
-  it('nichts gespeichert: Standard (wie Handy, normale Schrift)', () => {
+  it('nichts gespeichert: Standard (wie Handy, Grün, normale Schrift)', () => {
     expect(leseEinstellungen(null)).toEqual(STANDARD)
-    expect(STANDARD).toEqual({ farbschema: 'system', textgroesse: 'normal' })
+    expect(STANDARD).toEqual({ farbschema: 'system', hauptfarbe: 'gruen', textgroesse: 'normal' })
   })
 
   it('liest gültige Werte', () => {
     for (const farbschema of FARBSCHEMATA) {
-      for (const textgroesse of TEXTGROESSEN) {
-        expect(leseEinstellungen(JSON.stringify({ farbschema, textgroesse }))).toEqual({ farbschema, textgroesse })
+      for (const hauptfarbe of HAUPTFARBEN) {
+        for (const textgroesse of TEXTGROESSEN) {
+          const e = { farbschema, hauptfarbe, textgroesse }
+          expect(leseEinstellungen(JSON.stringify(e))).toEqual(e)
+        }
       }
     }
+  })
+
+  it('Stand von Version AP17 (noch ohne Hauptfarbe): bleibt erhalten, Hauptfarbe Grün', () => {
+    expect(leseEinstellungen('{"farbschema":"dunkel","textgroesse":"gross"}')).toEqual({
+      farbschema: 'dunkel',
+      hauptfarbe: 'gruen',
+      textgroesse: 'gross',
+    })
   })
 
   it('kaputter Text oder falscher Typ: Standard', () => {
@@ -30,19 +42,22 @@ describe('leseEinstellungen', () => {
   })
 
   it('ein unbrauchbarer Wert kostet nicht den anderen', () => {
-    expect(leseEinstellungen('{"farbschema":"lila","textgroesse":"gross"}')).toEqual({
+    expect(leseEinstellungen('{"farbschema":"lila","hauptfarbe":"blau","textgroesse":"gross"}')).toEqual({
       farbschema: 'system',
+      hauptfarbe: 'blau',
       textgroesse: 'gross',
     })
-    expect(leseEinstellungen('{"farbschema":"dunkel","textgroesse":3}')).toEqual({
+    expect(leseEinstellungen('{"farbschema":"dunkel","hauptfarbe":"pink","textgroesse":3}')).toEqual({
       farbschema: 'dunkel',
+      hauptfarbe: 'gruen',
       textgroesse: 'normal',
     })
   })
 
   it('unbekannte Felder (z. B. von einer neueren Version) stören nicht', () => {
-    expect(leseEinstellungen('{"farbschema":"hell","textgroesse":"normal","neu":true}')).toEqual({
+    expect(leseEinstellungen('{"farbschema":"hell","hauptfarbe":"beere","textgroesse":"normal","neu":true}')).toEqual({
       farbschema: 'hell',
+      hauptfarbe: 'beere',
       textgroesse: 'normal',
     })
   })

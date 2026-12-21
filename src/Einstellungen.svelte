@@ -1,11 +1,13 @@
 <!--
-  Einstellungen der Darstellung: Farben (wie Handy / hell / dunkel) und Textgröße. Wirken sofort,
-  gelten für alle Spiele und nur auf diesem Gerät (lib/einstellungen.svelte.ts).
+  Einstellungen der Darstellung: hell/dunkel, Hauptfarbe und Textgröße. Wirken sofort, gelten für
+  alle Spiele und nur auf diesem Gerät (lib/einstellungen.svelte.ts).
 -->
 <script lang="ts">
   import {
     FARBSCHEMA_NAME,
     FARBSCHEMATA,
+    HAUPTFARBE_NAME,
+    HAUPTFARBEN,
     TEXTGROESSE_NAME,
     TEXTGROESSE_PROZENT,
     TEXTGROESSEN,
@@ -15,7 +17,7 @@
 
 <div class="einstellungen">
   <fieldset>
-    <legend>Farben</legend>
+    <legend>Hell oder dunkel</legend>
     <div class="wahl">
       {#each FARBSCHEMATA as schema (schema)}
         <label class="option">
@@ -32,6 +34,26 @@
       {/each}
     </div>
     <p class="erklaerung">„Wie Handy" wechselt mit dem Handy zwischen hell und dunkel.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Hauptfarbe</legend>
+    <div class="wahl zwei">
+      {#each HAUPTFARBEN as farbe (farbe)}
+        <label class="option waagerecht">
+          <input
+            type="radio"
+            name="hauptfarbe"
+            value={farbe}
+            checked={einstellungen.wert.hauptfarbe === farbe}
+            onchange={() => einstellungen.setze({ hauptfarbe: farbe })}
+          />
+          <span class="farbe" data-hauptfarbe={farbe} aria-hidden="true"></span>
+          <span class="name">{HAUPTFARBE_NAME[farbe]}</span>
+        </label>
+      {/each}
+    </div>
+    <p class="erklaerung">Für Titel, Knöpfe und Hervorhebungen. Die Farben der Spiele bleiben.</p>
   </fieldset>
 
   <fieldset>
@@ -142,6 +164,28 @@
   }
   .schema-system {
     background: linear-gradient(135deg, #f7f3ea 50%, #151a18 50%);
+  }
+
+  /* Hauptfarbe: zwei mal zwei, Farbkreis links neben dem Namen */
+  .wahl.zwei {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .option.waagerecht {
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 0.6rem;
+    min-height: 3.5rem;
+    padding-left: 0.8rem;
+  }
+  /* data-hauptfarbe am Muster setzt dort die Töne dieser Farbe (app.css) */
+  .farbe {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--tisch-hell);
+  }
+  :global([data-schema='dunkel']) .farbe {
+    background: var(--tisch-dunkel);
   }
 
   .a {

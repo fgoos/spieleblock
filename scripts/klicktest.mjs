@@ -15,6 +15,7 @@ import * as KX from '../src/games/kx/beispielpartie.ts'
 import { FELD_INFO as KX_INFO } from '../src/games/kx/felder.ts'
 import * as Q from '../src/games/q/beispielpartie.ts'
 import { FARB_NAME } from '../src/games/q/regeln.ts'
+import { HAUPTFARBEN } from '../src/lib/einstellungen.ts'
 
 const REPO = join(import.meta.dirname, '..')
 const ARBEIT = join(REPO, '.klicktest')
@@ -668,6 +669,17 @@ async function ladeMit(t, einstellungen, hash) {
   await t.send('Page.reload')
   await t.bereit()
 }
+/** Kontrastverhältnis zweier Hex-Farben nach WCAG (Text braucht ≥ 4,5). */
+function kontrast(a, b) {
+  const leucht = (h) => {
+    h = h.replace('#', '')
+    if (h.length === 3) h = [...h].map((c) => c + c).join('')
+    const [r, g, bl] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [hell, dunkel] = [leucht(a), leucht(b)].sort((x, y) => y - x)
+  return (hell + 0.05) / (dunkel + 0.05)
+}
 /** Elemente, deren Inhalt breiter ist als sie selbst (z. B. eine Summe, die aus der Spalte ragt). */
 const ragtHeraus = (t, sel) =>
   t.js(`[...document.querySelectorAll(${JSON.stringify(sel)})].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim())`)
@@ -703,7 +715,7 @@ async function einstellungenTest(t) {
   await t.js('__t.klicke(".zahnrad")')
   await warte(150)
   gleich(await t.js('__t.text(".spielkopf h1")'), 'Einstellungen', 'Zahnrad im Startmenü öffnet die Einstellungen')
-  gleich(await gewaehlt(t), ['system', 'normal'], 'Standard: Farben wie Handy, normale Schrift')
+  gleich(await gewaehlt(t), ['system', 'gruen', 'normal'], 'Standard: wie Handy, Hauptfarbe Grün, normale Schrift')
   gleich([await schemaIst(t), await schriftPx(t)], ['hell', 16], '… also hell (Handy ist hell) und 16 px')
   await t.bild('20-einstellungen')
 
@@ -715,26 +727,66 @@ async function einstellungenTest(t) {
   await t.bild('21-einstellungen-dunkel')
 
   await tippeOption(t, 'farbschema', 'hell')
-  gleich([await gewaehlt(t), await schemaIst(t)], [['hell', 'normal'], 'hell'], 'Hell gilt auch bei dunklem Handy')
+  gleich([await gewaehlt(t), await schemaIst(t)], [['hell', 'gruen', 'normal'], 'hell'], 'Hell gilt auch bei dunklem Handy')
   await tippeOption(t, 'farbschema', 'dunkel')
   await handyDunkel(t, false)
   await warte(100)
   gleich(await schemaIst(t), 'dunkel', 'Dunkel gilt auch bei hellem Handy')
 
+  const tischIst = () => t.js('getComputedStyle(document.documentElement).getPropertyValue("--tisch").trim()')
+  await tippeOption(t, 'farbschema', 'hell')
+  await tippeOption(t, 'hauptfarbe', 'blau')
+  gleich(await tischIst(), '#2b5797', 'Hauptfarbe Blau (hell)')
+  await tippeOption(t, 'farbschema', 'dunkel')
+  gleich(await tischIst(), '#9dbcef', '… im Dunkeln der helle Blauton')
+  await tippeOption(t, 'hauptfarbe', 'beere')
+  gleich(
+    [await tischIst(), await t.js('getComputedStyle(document.querySelector(".zurueck")).color')],
+    ['#eca5c4', 'rgb(236, 165, 196)'],
+    'Hauptfarbe Beere: „‹ Spiele" färbt sich sofort um',
+  )
+
   await tippeOption(t, 'textgroesse', 'gross')
   gleich(await schriftPx(t), 18, 'Groß: 18 px')
   await tippeOption(t, 'textgroesse', 'sehr-gross')
   gleich(await schriftPx(t), 20, 'Sehr groß: 20 px')
-  gleich(await t.js('__t.text(".einstellungen fieldset:nth-of-type(2) .erklaerung")').then((s) => /bis zu 4 Spieler/.test(s)), true, '… Hinweis nennt 4 Spieler nebeneinander')
+  gleich(await t.js('__t.text(".einstellungen fieldset:nth-of-type(3) .erklaerung")').then((s) => /bis zu 4 Spieler/.test(s)), true, '… Hinweis nennt 4 Spieler nebeneinander')
   await t.send('Page.reload')
   await t.bereit()
-  gleich([await gewaehlt(t), await schemaIst(t), await schriftPx(t)], [['dunkel', 'sehr-gross'], 'dunkel', 20], 'Einstellungen überstehen Neuladen')
+  gleich(
+    [await gewaehlt(t), await schemaIst(t), await tischIst(), await schriftPx(t)],
+    [['dunkel', 'beere', 'sehr-gross'], 'dunkel', '#eca5c4', 20],
+    'Einstellungen überstehen Neuladen',
+  )
   await t.bild('22-einstellungen-sehr-gross')
   await t.js('__t.klicke(".zurueck")')
   await warte(150)
   gleich(await t.js('!!document.querySelector(".kachel")'), true, '„‹ Spiele" führt zurück ins Startmenü')
   gleich(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, 'Startmenü sehr groß: nichts ragt seitlich heraus')
   await t.bild('23-start-dunkel-sehr-gross')
+
+  // Kontrast aller Hauptfarben in Hell und Dunkel, gemessen an den Werten, die der Browser rechnet
+  const zuWenig = []
+  for (const schema of ['hell', 'dunkel']) {
+    for (const farbe of HAUPTFARBEN) {
+      const v = await t.js(`(() => { const h = document.documentElement; h.dataset.schema = '${schema}'; h.dataset.hauptfarbe = '${farbe}'
+        const s = getComputedStyle(h); return Object.fromEntries(['papier', 'karte', 'tinte', 'tinte-leise', 'tisch', 'auf-tisch'].map(n => [n, s.getPropertyValue('--' + n).trim()])) })()`)
+      const paare = [['tisch', 'papier'], ['tisch', 'karte'], ['auf-tisch', 'tisch'], ['tinte', 'papier'], ['tinte', 'karte'], ['tinte-leise', 'papier'], ['tinte-leise', 'karte']]
+      for (const [a, b] of paare) {
+        const k = kontrast(v[a], v[b])
+        if (!(k >= 4.5)) zuWenig.push(`${schema}/${farbe}: ${a} auf ${b} = ${k.toFixed(2)}`)
+      }
+    }
+  }
+  gleich(zuWenig, [], `Kontrast ≥ 4,5 : 1 für alle ${HAUPTFARBEN.length} Hauptfarben in Hell und Dunkel`)
+
+  // Bilder zum Anschauen: Startmenü hell und Einstellungen dunkel, je Hauptfarbe
+  for (const farbe of HAUPTFARBEN) {
+    await ladeMit(t, { farbschema: 'hell', hauptfarbe: farbe, textgroesse: 'normal' }, '')
+    await t.bild(`30-start-${farbe}`)
+    await ladeMit(t, { farbschema: 'dunkel', hauptfarbe: farbe, textgroesse: 'normal' }, '#/einstellungen')
+    await t.bild(`31-einstellungen-dunkel-${farbe}`)
+  }
 
   // Jede Textgröße auf einem schmalen Android (360 px): so viele Spieler wie ohne Wischen
   // erlaubt, mit dreistelliger Summe; einer mehr wird seitlich gewischt.

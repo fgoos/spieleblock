@@ -4,17 +4,28 @@
 export const FARBSCHEMATA = ['system', 'hell', 'dunkel'] as const
 export type Farbschema = (typeof FARBSCHEMATA)[number]
 
+/** Farbe für Titel, Knöpfe und Hervorhebungen (die Spielfarben bleiben). Töne in app.css. */
+export const HAUPTFARBEN = ['gruen', 'blau', 'beere', 'graphit'] as const
+export type Hauptfarbe = (typeof HAUPTFARBEN)[number]
+
 export const TEXTGROESSEN = ['normal', 'gross', 'sehr-gross'] as const
 export type Textgroesse = (typeof TEXTGROESSEN)[number]
 
-export type Einstellungen = { farbschema: Farbschema; textgroesse: Textgroesse }
+export type Einstellungen = { farbschema: Farbschema; hauptfarbe: Hauptfarbe; textgroesse: Textgroesse }
 
-export const STANDARD: Einstellungen = { farbschema: 'system', textgroesse: 'normal' }
+export const STANDARD: Einstellungen = { farbschema: 'system', hauptfarbe: 'gruen', textgroesse: 'normal' }
 
 export const FARBSCHEMA_NAME: Record<Farbschema, string> = {
   system: 'Wie Handy',
   hell: 'Hell',
   dunkel: 'Dunkel',
+}
+
+export const HAUPTFARBE_NAME: Record<Hauptfarbe, string> = {
+  gruen: 'Grün',
+  blau: 'Blau',
+  beere: 'Beere',
+  graphit: 'Graphit',
 }
 
 export const TEXTGROESSE_NAME: Record<Textgroesse, string> = {
@@ -63,6 +74,7 @@ export function leseEinstellungen(text: string | null): Einstellungen {
   const obj = typeof roh === 'object' && roh !== null ? (roh as Record<string, unknown>) : {}
   return {
     farbschema: istEins(FARBSCHEMATA, obj.farbschema) ? obj.farbschema : STANDARD.farbschema,
+    hauptfarbe: istEins(HAUPTFARBEN, obj.hauptfarbe) ? obj.hauptfarbe : STANDARD.hauptfarbe,
     textgroesse: istEins(TEXTGROESSEN, obj.textgroesse) ? obj.textgroesse : STANDARD.textgroesse,
   }
 }

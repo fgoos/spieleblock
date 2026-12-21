@@ -5,7 +5,8 @@
   --karte: #fffdf8;
   --tinte: #1f2a27;
   --tinte-leise: #5b6863;
-  --tisch: #2f5d50;
+  /* Hauptfarbe (Titel, Knöpfe, Hervorhebungen); die Töne je Hauptfarbe stehen weiter unten */
+  --tisch: var(--tisch-hell);
   /* Schrift auf einer Fläche in --tisch (z. B. „Fertig") */
   --auf-tisch: #fff;
   --linie: #ddd5c4;
@@ -33,14 +34,39 @@
   --karte: #1f2623;
   --tinte: #ece6d8;
   --tinte-leise: #a6afaa;
-  --tisch: #8fcab4;
-  --auf-tisch: #102019;
+  --tisch: var(--tisch-dunkel);
+  --auf-tisch: var(--auf-tisch-dunkel);
   --linie: #38423e;
   --hinweis-grund: #3a3115;
   --hinweis-schrift: #f2d991;
   --schleier: rgb(0 0 0 / 0.6);
 
   color-scheme: dark;
+}
+
+/* Hauptfarben (Einstellungen, data-hauptfarbe am <html>): je ein Ton für hell und für dunkel,
+   alle ≥ 6,5 : 1 Kontrast auf Papier und Karte, ebenso die Schrift auf einer Fläche in der Farbe.
+   Nicht nur am :root, damit auch die Farbmuster in den Einstellungen ihre Farbe bekommen. */
+:root,
+[data-hauptfarbe='gruen'] {
+  --tisch-hell: #2f5d50;
+  --tisch-dunkel: #8fcab4;
+  --auf-tisch-dunkel: #102019;
+}
+[data-hauptfarbe='blau'] {
+  --tisch-hell: #2b5797;
+  --tisch-dunkel: #9dbcef;
+  --auf-tisch-dunkel: #0e1a2e;
+}
+[data-hauptfarbe='beere'] {
+  --tisch-hell: #9a2d5b;
+  --tisch-dunkel: #eca5c4;
+  --auf-tisch-dunkel: #2a0f1d;
+}
+[data-hauptfarbe='graphit'] {
+  --tisch-hell: #454d53;
+  --tisch-dunkel: #bcc5cc;
+  --auf-tisch-dunkel: #14181b;
 }
 
 /* Bevor das Skript läuft (Bruchteil einer Sekunde): wenigstens kein heller Blitz bei dunklem Handy. */

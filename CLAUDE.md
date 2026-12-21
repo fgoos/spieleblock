@@ -7,7 +7,7 @@ ausgeliefert über GitHub Pages. Name: **Punktum** (festgelegt 2026-12-17, E13).
 ## Konzept, Entscheidungen & Log leben im Obsidian-Vault
 Vault-Projektordner: Projekt 17 im Obsidian-Projekte-Vault. Der Pfad steht bewusst nicht im
 öffentlichen Repo; die Hub-Notiz findet man per Dateisuche nach `PWA — Hub.md`.
-Einstieg: `PWA — Hub.md` (Stand, DoD, Arbeitspakete AP0–AP10, Entscheidungen E1–E14, Log).
+Einstieg: `PWA — Hub.md` (Stand, DoD, Arbeitspakete, Entscheidungen, Log).
 
 - **Nach jedem abgeschlossenen AP: Log-Zeile in den Hub**, nicht hierher.
 - Entscheidungen gehören in den Hub; die README hier nur für Betrieb.
@@ -35,7 +35,8 @@ Einstieg: `PWA — Hub.md` (Stand, DoD, Arbeitspakete AP0–AP10, Entscheidungen
 - **Hell und Dunkel, mitwachsende Schrift.** Farben nur über die Variablen aus `src/app.css`
   (dort je ein Wert für hell und für `[data-schema='dunkel']`); eine Spielfarbe als Schrift über
   `--akzent-schrift`. Maße in `rem`, nicht `px`, sonst wachsen sie mit der Textgröße
-  (Einstellungen) nicht mit. Der Klicktest prüft alle drei Textgrößen auf 360 px.
+  (Einstellungen) nicht mit. Der Klicktest prüft alle drei Textgrößen auf 360 px und den
+  Kontrast jeder Hauptfarbe in Hell und Dunkel (≥ 4,5 : 1).
 
 ## Befehle
 | Befehl | Zweck |
@@ -54,7 +55,7 @@ src/
   app-info.ts            Name, Farben, Speicher-Präfix (einzige Stelle)
   App.svelte             wählt Startmenü oder Spiel anhand der Adresse
   Start.svelte           Startmenü mit Spielkacheln, Zahnrad (Einstellungen) + Versionsanzeige
-  Einstellungen.svelte   Farben (wie Handy/hell/dunkel) und Textgröße; Adresse #/einstellungen
+  Einstellungen.svelte   hell/dunkel, Hauptfarbe (Töne in app.css) und Textgröße; Adresse #/einstellungen
   games/index.ts         Spieleliste (Registry)
   games/<id>/            ein Ordner pro Spiel (k = Kniffel, kx = Kniffel Extreme, q = Qwixx)
   games/wurfblock/       gemeinsamer Block für Kniffel-artige Spiele (k, kx):
@@ -79,9 +80,9 @@ src/
   lib/AnleitungDialog.svelte  Anleitung als Vollbild-Fenster; anleitung.svelte.ts: offen + Sprungziel
   lib/UpdateHinweis.svelte  „Neue Version – neu laden" (registerType: prompt)
   lib/version.ts         sichtbare Version: package.json + Commit
-  lib/einstellungen.ts   Farbschema/Textgröße: Werte, Prüfung, Spieler ohne Wischen je Größe – rein + getestet
-  lib/einstellungen.svelte.ts  speichert in localStorage (synchron: kein helles Aufblitzen beim Start)
-                         und setzt data-schema + Schriftgröße am <html>; main.ts lädt es vor der App
+  lib/einstellungen.ts   Farbschema/Hauptfarbe/Textgröße: Werte, Prüfung, Spieler ohne Wischen je Größe – rein + getestet
+  lib/einstellungen.svelte.ts  speichert in localStorage (synchron: kein helles Aufblitzen beim Start) und
+                         setzt data-schema, data-hauptfarbe + Schriftgröße am <html>; main.ts lädt es vor der App
 ```
 
 ## So kommt ein neues Spiel dazu
