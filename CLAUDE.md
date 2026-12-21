@@ -1,8 +1,8 @@
-# punktum — Code zu Projekt 17 (PWA)
+# punktsieg — Code zu Projekt 17 (PWA)
 
 Digitaler Spielblock für Würfelspiele, gespielt mit **echten Würfeln**: Man trägt
 in der App ein, die App rechnet. Läuft als PWA auf iOS und Android, offline,
-ausgeliefert über GitHub Pages. Name: **Punktum** (festgelegt 2026-12-17, E13).
+ausgeliefert über GitHub Pages. Name: **Punktsieg** (festgelegt 2026-12-21, E13; bis dahin „Punktum").
 
 ## Konzept, Entscheidungen & Log leben im Obsidian-Vault
 Vault-Projektordner: Projekt 17 im Obsidian-Projekte-Vault. Der Pfad steht bewusst nicht im
@@ -119,11 +119,11 @@ Speichern und Rangliste liegen in `src/lib/`, der Kniffel-Block in
 herausziehen, wenn ein zweites Spiel sie braucht.
 
 ## Basis-Pfad & Deploy
-Live: **https://fgoos.github.io/punktum/**. Jeder Push auf `main` läuft durch
+Live: **https://fgoos.github.io/punktsieg/**. Jeder Push auf `main` läuft durch
 `.github/workflows/veroeffentlichen.yml`: `npm run verify`, dann GitHub Pages.
 
 `base` kommt aus der Umgebungsvariable `BASE_PATH` (Standard `/`); der Workflow
-setzt sie aus der Pages-Konfiguration (`/punktum/`). Manifest-`start_url`/`scope`
+setzt sie aus der Pages-Konfiguration (`/punktsieg/`). Manifest-`start_url`/`scope`
 und der Service-Worker-Scope folgen automatisch. Die Versionsanzeige nimmt in
 GitHub Actions den Commit aus `GITHUB_SHA`. Die Actions sind auf Commit-SHAs
 gepinnt: beim Aktualisieren SHA und Versionskommentar gemeinsam ändern.
@@ -132,8 +132,8 @@ Die Content-Security-Policy steht als `<meta>` im gebauten `index.html` (Pages
 erlaubt keine eigenen Header) und lässt nur eigene Skripte zu. Keine fremden
 Skripte, Schriften oder Tracker einbinden.
 
-## Umbenennen (nur vor dem ersten echten Installieren!)
-`src/app-info.ts` (Name, Kurzname, Speicher-Präfix), `name` in `package.json`,
-Ordner `~/Code/<name>/`, Repo-Name und `BASE_PATH` im Workflow. Nach dem ersten
-Installieren bricht ein neuer Name die installierten Apps, und ein neues Präfix
-verliert gespeicherte Partien.
+## Umbenennen (zuletzt 2026-12-21: Punktum → Punktsieg)
+`src/app-info.ts` (Name, Kurzname, Speicher-Präfix), `name` in `package.json` und
+`package-lock.json`, README, Ordner `~/Code/<name>/`, Repo-Name auf GitHub (der
+Pages-Pfad folgt über `BASE_PATH` von selbst). Folgen: neue Adresse, installierte
+Apps müssen neu installiert werden, ein neues Präfix verliert gespeicherte Partien.

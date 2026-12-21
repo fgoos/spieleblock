@@ -34,7 +34,7 @@ jobs:
 
       - run: npm ci
 
-      # Typprüfung, Tests und Build. Der Basis-Pfad kommt von Pages (z. B. /punktum),
+      # Typprüfung, Tests und Build. Der Basis-Pfad kommt von Pages (z. B. /punktsieg),
       # Manifest und Service Worker richten sich danach.
       - run: npm run verify
         env:
