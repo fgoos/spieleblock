@@ -153,17 +153,17 @@
   .muster {
     width: 2.2rem;
     height: 2.2rem;
-    border: 1px solid var(--linie);
+    border: 1px solid color-mix(in srgb, var(--tinte) 25%, transparent);
     border-radius: 50%;
   }
   .schema-hell {
-    background: #f7f3ea;
+    background: #f2f2f7;
   }
   .schema-dunkel {
-    background: #151a18;
+    background: #000000;
   }
   .schema-system {
-    background: linear-gradient(135deg, #f7f3ea 50%, #151a18 50%);
+    background: linear-gradient(135deg, #f2f2f7 50%, #000000 50%);
   }
 
   /* Hauptfarbe: zwei mal zwei, Farbkreis links neben dem Namen */

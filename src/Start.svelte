@@ -1,18 +1,22 @@
+<!--
+  Startmenü im Look „Glas & Karten" (E21): oben gespeicherte Partien zum Weiterspielen,
+  darunter alle Spiele als Kacheln.
+-->
 <script lang="ts">
   import { APP } from './app-info'
   import { SPIELE } from './games'
+  import SpielSymbol from './lib/SpielSymbol.svelte'
   import { EINSTELLUNGEN_LINK, spielLink } from './lib/route'
   import { versionText } from './lib/version'
+
+  // Spiele mit gespeicherter Partie (läuft noch oder Endstand) stehen oben; Antippen setzt sie fort.
+  const gespeichert = $derived(SPIELE.filter((spiel) => spiel.zustand?.status))
 </script>
 
 <main class="seite start">
   <header>
-    <div>
-      <h1>{APP.name}</h1>
-      <p>Gewürfelt wird am Tisch, gerechnet wird hier.</p>
-    </div>
-    <a class="zahnrad" href={EINSTELLUNGEN_LINK} aria-label="Einstellungen">
-      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+    <a class="glasknopf zahnrad" href={EINSTELLUNGEN_LINK} aria-label="Einstellungen">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <mask id="zahnrad-loch">
           <rect width="24" height="24" fill="white" />
           <circle cx="12" cy="12" r="3.2" fill="black" />
@@ -25,19 +29,42 @@
         </g>
       </svg>
     </a>
+    <h1>{APP.name}</h1>
   </header>
 
-  <nav aria-label="Spiele">
-    {#each SPIELE as spiel (spiel.id)}
-      <a class="kachel" href={spielLink(spiel.id)} style:--akzent={spiel.akzent}>
-        <span class="name">{spiel.name}</span>
-        <span class="untertitel">{spiel.untertitel}</span>
-        {#if spiel.zustand?.status}
-          <span class="status">{spiel.zustand.status}</span>
-        {/if}
-      </a>
-    {/each}
-  </nav>
+  {#if gespeichert.length > 0}
+    <section aria-labelledby="titel-weiter">
+      <h2 class="abschnitt" id="titel-weiter">Weiterspielen</h2>
+      <div class="liste">
+        {#each gespeichert as spiel (spiel.id)}
+          <a class="weiter" href={spielLink(spiel.id)}>
+            <SpielSymbol art={spiel.symbol} />
+            <span class="text">
+              <span class="name">{spiel.name}</span>
+              <span class="status">{spiel.zustand?.status}</span>
+            </span>
+            <svg class="pfeil" viewBox="0 0 10 16" aria-hidden="true">
+              <path d="M2 2l6 6-6 6" />
+            </svg>
+          </a>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
+  <section aria-labelledby="titel-spiele">
+    <h2 class="abschnitt" id="titel-spiele">Spiele</h2>
+    <nav class="kacheln" aria-labelledby="titel-spiele">
+      {#each SPIELE as spiel (spiel.id)}
+        <a class="kachel" href={spielLink(spiel.id)}>
+          <SpielSymbol art={spiel.symbol} />
+          <span class="name">{spiel.name}</span>
+          <span class="untertitel">{spiel.untertitel}</span>
+          <span class="spielweise">{spiel.spielweise}</span>
+        </a>
+      {/each}
+    </nav>
+  </section>
 
   <footer>Version {versionText}</footer>
 </main>
@@ -46,90 +73,154 @@
   .start {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.75rem;
     min-height: 100dvh;
   }
   header {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-top: calc(1.5rem + env(safe-area-inset-top));
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-top: calc(0.75rem + env(safe-area-inset-top));
   }
   .zahnrad {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-right: -0.4rem;
-    border-radius: 50%;
-    color: var(--tinte-leise);
-  }
-  .zahnrad:active {
-    background: var(--linie);
-  }
-  .zahnrad svg {
-    width: 1.6rem;
-    height: 1.6rem;
+    align-self: flex-end;
   }
   h1 {
-    margin: 0;
-    font-size: 2rem;
+    margin: 0 0 0 0.25rem;
+    font-size: 2.125rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  /* Weiterspielen: eine Karte, je Partie eine Zeile */
+  .liste {
+    border-radius: 1.375rem;
+    background: var(--karte);
+    overflow: hidden;
+  }
+  .weiter {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 4.5rem;
+    padding: 0.6rem 1rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .weiter + .weiter {
+    border-top: 1px solid var(--linie);
+  }
+  .weiter:active {
+    background: var(--glas);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .weiter .name {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .status {
+    font-size: 0.875rem;
+    font-weight: 600;
     color: var(--tisch);
   }
-  header p {
-    margin: 0.25rem 0 0;
-    color: var(--tinte-leise);
+  .pfeil {
+    flex: none;
+    width: 0.55rem;
+    height: 0.9rem;
+    fill: none;
+    stroke: var(--tinte-leise);
+    stroke-width: 2;
+    stroke-linecap: round;
   }
-  nav {
+
+  /* Spiele: Kacheln zu zweit nebeneinander; bleibt eine übrig, nimmt sie die ganze Breite.
+     Bei großer Schrift auf schmalem Handy untereinander. */
+  .kacheln {
+    container: kacheln / inline-size;
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
   }
+  @container kacheln (max-width: 19rem) {
+    .kachel {
+      grid-column: 1 / -1;
+    }
+  }
   .kachel {
-    position: relative;
-    display: grid;
-    gap: 0.2rem;
-    padding: 1.1rem 1.1rem 1.1rem 1.6rem;
-    border: 1px solid var(--linie);
-    border-radius: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-height: 10.5rem;
+    padding: 1.1rem 1rem 1rem;
+    border-radius: 1.375rem;
     background: var(--karte);
     color: inherit;
     text-decoration: none;
-    overflow: hidden;
-  }
-  .kachel::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0.5rem;
-    background: var(--akzent);
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   .kachel:active {
     transform: scale(0.98);
   }
-  .name {
-    font-size: 1.25rem;
-    font-weight: 700;
+  /* Die übrige Kachel liegt quer: Symbol links, Spielweise rechts */
+  .kachel:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'symbol name weise' 'symbol untertitel weise';
+    align-items: center;
+    column-gap: 1rem;
+    padding: 1rem;
+  }
+  .kachel:last-child:nth-child(odd) :global(.symbol) {
+    grid-area: symbol;
+    margin: 0;
+  }
+  .kachel:last-child:nth-child(odd) .name {
+    grid-area: name;
+    align-self: end;
+  }
+  .kachel:last-child:nth-child(odd) .untertitel {
+    grid-area: untertitel;
+    align-self: start;
+  }
+  .kachel:last-child:nth-child(odd) .spielweise {
+    grid-area: weise;
+    max-width: 6.5rem;
+    margin: 0;
+    padding: 0;
+    text-align: right;
+  }
+  .kachel :global(.symbol) {
+    margin-bottom: 0.6rem;
+  }
+  .kachel .name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
   }
   .untertitel {
+    font-size: 0.875rem;
+    line-height: 1.3;
     color: var(--tinte-leise);
   }
-  /* Läuft eine Partie, steht das auf der Kachel; Antippen setzt sie fort. */
-  .status {
-    margin-top: 0.35rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--tisch);
+  .spielweise {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--tinte-leise);
   }
-  .status::before {
-    content: '● ';
-    color: #3f9a5a;
-  }
+
   footer {
     margin-top: auto;
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     color: var(--tinte-leise);
     text-align: center;
   }

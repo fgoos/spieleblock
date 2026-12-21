@@ -14,11 +14,16 @@
   $effect(() => () => anleitung.schliesse())
 </script>
 
+<!-- Kopfzeile im Look „Glas & Karten": runde Glasknöpfe links und rechts, Titel in der Mitte -->
 <header class="spielkopf">
-  <button class="zurueck" onclick={zurueckZumStart}>‹ Spiele</button>
+  <button class="glasknopf zurueck" aria-label="Zurück zu den Spielen" onclick={zurueckZumStart}>
+    <svg viewBox="0 0 12 20" aria-hidden="true">
+      <path d="M10 2 2 10l8 8" />
+    </svg>
+  </button>
   <h1>{titel}</h1>
   {#if inhalt}
-    <button class="frage" aria-label="Anleitung {titel}" onclick={() => anleitung.zeige()}>?</button>
+    <button class="glasknopf frage" aria-label="Anleitung {titel}" onclick={() => anleitung.zeige()}>?</button>
   {/if}
 </header>
 
@@ -42,33 +47,30 @@
     height: var(--kopf-hoehe);
     padding: env(safe-area-inset-top) calc(0.75rem + env(safe-area-inset-right)) 0
       calc(0.75rem + env(safe-area-inset-left));
-    background: var(--papier);
-    border-bottom: 1px solid var(--linie);
+    /* leicht durchscheinend, wie Glas über dem Inhalt */
+    background: color-mix(in srgb, var(--papier) 86%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
   }
   h1 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-align: center;
   }
   .zurueck {
     justify-self: start;
-    border: 0;
-    background: none;
-    padding: 0.5rem 0.25rem;
-    font: inherit;
-    font-weight: 600;
-    color: var(--tisch);
+  }
+  .zurueck svg {
+    width: 0.75rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .frage {
     justify-self: end;
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 2px solid var(--tisch);
-    border-radius: 50%;
-    background: none;
-    color: var(--tisch);
-    font: inherit;
-    font-size: 1.15rem;
-    font-weight: 800;
-    line-height: 1;
   }
 </style>

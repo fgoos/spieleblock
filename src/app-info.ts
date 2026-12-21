@@ -7,8 +7,8 @@ export const APP = {
   // Präfix für alles, was lokal gespeichert wird (gemeinsamer Origin fgoos.github.io).
   speicherPraefix: 'punktsieg:',
   farben: {
-    thema: '#f7f3ea', // Statusleiste/Browser-UI
-    hintergrund: '#f7f3ea', // Startbildschirm beim Öffnen
+    thema: '#f2f2f7', // Statusleiste/Browser-UI (= --papier hell)
+    hintergrund: '#f2f2f7', // Startbildschirm beim Öffnen
     icon: '#2f5d50', // Hintergrund der App-Icons
   },
 } as const

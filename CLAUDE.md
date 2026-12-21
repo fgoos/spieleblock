@@ -34,7 +34,8 @@ Einstieg: `PWA — Hub.md` (Stand, DoD, Arbeitspakete, Entscheidungen, Log).
 - Oberfläche auf Deutsch, Bedienung für Handys (große Tippflächen, Safe-Area).
 - **Hell und Dunkel, mitwachsende Schrift.** Farben nur über die Variablen aus `src/app.css`
   (dort je ein Wert für hell und für `[data-schema='dunkel']`); eine Spielfarbe als Schrift über
-  `--akzent-schrift`. Maße in `rem`, nicht `px`, sonst wachsen sie mit der Textgröße
+  `--akzent-schrift`. Look „Glas & Karten" (E21): Inhalte auf `--karte`, runde Knöpfe mit der
+  Klasse `glasknopf`. Maße in `rem`, nicht `px`, sonst wachsen sie mit der Textgröße
   (Einstellungen) nicht mit. Der Klicktest prüft alle drei Textgrößen auf 360 px und den
   Kontrast jeder Hauptfarbe in Hell und Dunkel (≥ 4,5 : 1).
 
@@ -109,9 +110,9 @@ src/
    die App". Listen von Kästchen/Punkten aus den Regel-Dateien erzeugen (z. B.
    `wurfblock/Kaestchenliste.svelte`), damit Text und Wertung nie auseinanderlaufen.
    Sie öffnet sich über „?" im Spielkopf (`lib/AnleitungDialog.svelte`).
-5. Eintrag in `SPIELE` in `src/games/index.ts` (id, Name, Untertitel, Akzent,
-   Komponente, `anleitung`, `zustand` für Laden + Kachel-Status) und den ID-Test in
-   `src/games/index.test.ts` anpassen.
+5. Eintrag in `SPIELE` in `src/games/index.ts` (id, Name, Untertitel, `symbol` aus
+   `lib/SpielSymbol.svelte`, `spielweise`, Komponente, `anleitung`, `zustand` für Laden +
+   „Weiterspielen" im Startmenü) und den ID-Test in `src/games/index.test.ts` anpassen.
 6. `npm run verify` und `npm run klicktest` müssen grün sein.
 
 Speichern und Rangliste liegen in `src/lib/`, der Kniffel-Block in

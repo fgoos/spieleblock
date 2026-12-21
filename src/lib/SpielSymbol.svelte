@@ -1,0 +1,39 @@
+<!--
+  Kleines Symbol je Spiel (Startmenü). Strichzeichnung in der Hauptfarbe; ein neues Spiel bekommt
+  hier eine eigene Art oder nutzt eine vorhandene.
+-->
+<script lang="ts" module>
+  export type SymbolArt = 'wuerfel5' | 'wuerfel6' | 'reihen'
+</script>
+
+<script lang="ts">
+  let { art }: { art: SymbolArt } = $props()
+
+  const AUGEN: Record<'wuerfel5' | 'wuerfel6', [number, number][]> = {
+    wuerfel5: [[9.5, 9.5], [20.5, 9.5], [15, 15], [9.5, 20.5], [20.5, 20.5]],
+    wuerfel6: [[10, 9], [20, 9], [10, 15], [20, 15], [10, 21], [20, 21]],
+  }
+</script>
+
+<svg class="symbol" viewBox="0 0 30 30" aria-hidden="true">
+  {#if art === 'reihen'}
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7.5h22M4 13h22M4 18.5h22M4 24h22" />
+      <path d="M8 5l3 5M11 5l-3 5M19 15.5l3 5M22 15.5l-3 5" stroke-width="1.6" />
+    </g>
+  {:else}
+    <rect x="3" y="3" width="24" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="2" />
+    {#each AUGEN[art] as [x, y] (`${x}-${y}`)}
+      <circle cx={x} cy={y} r={art === 'wuerfel5' ? 1.6 : 1.5} fill="currentColor" />
+    {/each}
+  {/if}
+</svg>
+
+<style>
+  .symbol {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    color: var(--tisch);
+  }
+</style>

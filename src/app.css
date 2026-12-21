@@ -1,20 +1,26 @@
 /* Farben: nur hier festlegen, Komponenten nutzen die Variablen. Das Farbschema setzt
-   lib/einstellungen.svelte.ts als data-schema am <html> ("hell" oder "dunkel"). */
+   lib/einstellungen.svelte.ts als data-schema am <html> ("hell" oder "dunkel").
+   Look „Glas & Karten" (E21): ruhiger Grund, Inhalte auf Karten, runde Glasknöpfe. */
 :root {
-  --papier: #f7f3ea;
-  --karte: #fffdf8;
-  --tinte: #1f2a27;
-  --tinte-leise: #5b6863;
+  --papier: #f2f2f7;
+  --karte: #ffffff;
+  /* Fläche, die auf einer Karte liegt oder darüber schwebt (Kopfleisten, Leisten) */
+  --karte-hoch: #ffffff;
+  --tinte: #1c1c1e;
+  --tinte-leise: #6c6c70;
   /* Hauptfarbe (Titel, Knöpfe, Hervorhebungen); die Töne je Hauptfarbe stehen weiter unten */
   --tisch: var(--tisch-hell);
   /* Schrift auf einer Fläche in --tisch (z. B. „Fertig") */
   --auf-tisch: #fff;
-  --linie: #ddd5c4;
+  --linie: #e5e5ea;
+  /* Glasknöpfe: halbdurchsichtige Fläche mit feinem Rand */
+  --glas: rgb(0 0 0 / 0.05);
+  --glas-rand: rgb(0 0 0 / 0.1);
   /* Warnungen und hervorgehobene Stellen */
   --hinweis-grund: #fff3cd;
   --hinweis-schrift: #5c4400;
   /* Abdunkeln hinter einer Auswahl */
-  --schleier: rgb(31 42 39 / 0.45);
+  --schleier: rgb(0 0 0 / 0.4);
   /* Höhe der Kopfzeile in Spielen; darunter bleiben z. B. Spaltenköpfe stehen */
   --kopf-hoehe: calc(3.5rem + env(safe-area-inset-top));
 
@@ -30,13 +36,16 @@
 /* Dunkel: alle Texte mindestens 4,5 : 1 Kontrast. Spielfarben (Akzente, Qwixx-Reihen) bleiben,
    als Schrift werden sie in den Spielen aufgehellt. */
 :root[data-schema='dunkel'] {
-  --papier: #151a18;
-  --karte: #1f2623;
-  --tinte: #ece6d8;
-  --tinte-leise: #a6afaa;
+  --papier: #000000;
+  --karte: #1c1c1e;
+  --karte-hoch: #2c2c2e;
+  --tinte: #f5f5f7;
+  --tinte-leise: #98989f;
   --tisch: var(--tisch-dunkel);
   --auf-tisch: var(--auf-tisch-dunkel);
-  --linie: #38423e;
+  --linie: #38383a;
+  --glas: rgb(255 255 255 / 0.1);
+  --glas-rand: rgb(255 255 255 / 0.16);
   --hinweis-grund: #3a3115;
   --hinweis-schrift: #f2d991;
   --schleier: rgb(0 0 0 / 0.6);
@@ -72,7 +81,7 @@
 /* Bevor das Skript läuft (Bruchteil einer Sekunde): wenigstens kein heller Blitz bei dunklem Handy. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-schema]) {
-    background: #151a18;
+    background: #000000;
   }
 }
 
@@ -100,6 +109,41 @@ body {
 button {
   cursor: pointer;
   touch-action: manipulation;
+}
+
+/* Runde Glasknöpfe: Zurück, Anleitung, Einstellungen. Das Zeichen darin hat die Hauptfarbe. */
+.glasknopf {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--glas-rand);
+  border-radius: 50%;
+  background: var(--glas);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--tisch);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+.glasknopf:active {
+  background: var(--glas-rand);
+}
+.glasknopf svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+/* Abschnittstitel über Karten (Startmenü, später auch in den Spielen) */
+.abschnitt {
+  margin: 0 0 0.6rem 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 /* Hinter einer offenen Auswahl (dialog) scrollt die Seite nicht mit. */

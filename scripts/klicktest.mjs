@@ -199,6 +199,7 @@ const HELFER = `window.__t = {
   dran() { return document.querySelector('.dran-zeile strong')?.textContent ?? null },
   endstand() { return [...document.querySelectorAll('.endstand li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim()) },
   text(sel) { return document.querySelector(sel)?.textContent.replace(/\\s+/g, ' ').trim() ?? null },
+  staende() { const w = Object.fromEntries([...document.querySelectorAll('.weiter')].map(r => [r.querySelector('.name').textContent, r.querySelector('.status').textContent])); return [...document.querySelectorAll('.kachel .name')].map(n => w[n.textContent] ?? null) },
   namen() { return [...document.querySelectorAll('thead th.name .kopfname')].map(t => t.textContent) },
   klicke(sel, text) { const b = [...document.querySelectorAll(sel)].find(x => !text || x.textContent.includes(text)); if (!b) throw new Error('fehlt: ' + sel + ' ' + (text ?? '')); b.click() },
   qZelle(label) { const b = [...document.querySelectorAll('button.zahl')].find(x => { const l = x.getAttribute('aria-label'); return l === label || l.startsWith(label + ',') }); if (!b) throw new Error('Qwixx-Feld fehlt: ' + label); return b },
@@ -492,7 +493,7 @@ async function kniffelExtreme(t) {
 
   await t.laden('')
   gleich(
-    await t.js('[...document.querySelectorAll(".kachel")].map(k => k.querySelector(".name").textContent + ": " + (k.querySelector(".status")?.textContent ?? "–"))'),
+    await t.js('[...document.querySelectorAll(".kachel .name")].map((n, i) => n.textContent + ": " + (__t.staende()[i] ?? "–"))'),
     ['Kniffel: Runde 1 von 13 · Rot ist dran', 'Kniffel Extreme: Partie beendet · Endstand ansehen', 'Qwixx: –'],
     'Startmenü: drei Spiele, jedes mit eigenem Stand',
   )
@@ -558,9 +559,9 @@ async function qwixx(t) {
   gleich(await t.js('[__t.text(".gesamt strong"), !!document.querySelector(".schloss.selbst")]'), ['70', true], 'Qwixx übersteht Neuladen')
   await t.laden('')
   gleich(
-    await t.js('[...document.querySelectorAll(".kachel")].at(-1).querySelector(".status")?.textContent'),
+    await t.js('__t.staende().at(-1)'),
     'Partie läuft · 70 Punkte',
-    'Kachel zeigt die laufende Qwixx-Partie',
+    'Startmenü zeigt die laufende Qwixx-Partie unter „Weiterspielen"',
   )
 
   await t.laden('#/q')
@@ -722,8 +723,8 @@ async function einstellungenTest(t) {
   await handyDunkel(t, true)
   await warte(100)
   gleich(await schemaIst(t), 'dunkel', '„Wie Handy" folgt dem Handy sofort in den Dunkelmodus')
-  gleich(await t.js('getComputedStyle(document.documentElement).backgroundColor'), 'rgb(21, 26, 24)', '… Hintergrund dunkel')
-  gleich(await t.js('document.querySelector("meta[name=theme-color]").content'), '#151a18', '… Statusleiste ebenso')
+  gleich(await t.js('getComputedStyle(document.documentElement).backgroundColor'), 'rgb(0, 0, 0)', '… Hintergrund dunkel')
+  gleich(await t.js('document.querySelector("meta[name=theme-color]").content'), '#000', '… Statusleiste ebenso (der Build kürzt #000000)')
   await t.bild('21-einstellungen-dunkel')
 
   await tippeOption(t, 'farbschema', 'hell')
@@ -743,7 +744,7 @@ async function einstellungenTest(t) {
   gleich(
     [await tischIst(), await t.js('getComputedStyle(document.querySelector(".zurueck")).color')],
     ['#eca5c4', 'rgb(236, 165, 196)'],
-    'Hauptfarbe Beere: „‹ Spiele" färbt sich sofort um',
+    'Hauptfarbe Beere: der Zurück-Knopf färbt sich sofort um',
   )
 
   await tippeOption(t, 'textgroesse', 'gross')
@@ -761,7 +762,7 @@ async function einstellungenTest(t) {
   await t.bild('22-einstellungen-sehr-gross')
   await t.js('__t.klicke(".zurueck")')
   await warte(150)
-  gleich(await t.js('!!document.querySelector(".kachel")'), true, '„‹ Spiele" führt zurück ins Startmenü')
+  gleich(await t.js('!!document.querySelector(".kachel")'), true, 'Der Zurück-Knopf führt ins Startmenü')
   gleich(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, 'Startmenü sehr groß: nichts ragt seitlich heraus')
   await t.bild('23-start-dunkel-sehr-gross')
 
@@ -880,7 +881,7 @@ async function neuLadenMittenImSpiel(t) {
 async function kaltstartUeberKachel(t) {
   const vorher = await blockBild(t)
   await t.laden('') // wie ein frischer App-Start: Startmenü, ohne Adresse eines Spiels
-  gleich(await t.js('__t.text(".kachel .status")'), 'Runde 7 von 13 · Rot ist dran', 'Startmenü: Kachel zeigt die laufende Partie')
+  gleich(await t.js('__t.text(".weiter .status")'), 'Runde 7 von 13 · Rot ist dran', 'Startmenü: „Weiterspielen" zeigt die laufende Partie')
   await t.bild('08-start-mit-partie')
   await t.js('__t.klicke(".kachel", "Kniffel")')
   await warte(150)
@@ -937,9 +938,9 @@ async function kaputteDaten(t) {
   gleich(await t.js('__t.text(".aufstellung h2")'), 'Wer spielt mit?', 'Beschädigter Speicher: App startet sauber mit der Aufstellung')
   await t.laden('')
   gleich(
-    await t.js('[...document.querySelectorAll(".kachel")].map(k => k.querySelector(".status")?.textContent ?? null)'),
+    await t.js('__t.staende()'),
     [null, 'Partie beendet · Endstand ansehen', 'Spielende · -20 Punkte'],
-    '… die Kniffel-Kachel meldet keine Partie, Kniffel Extreme bleibt unberührt',
+    '… Kniffel meldet keine Partie mehr, Kniffel Extreme bleibt unberührt',
   )
 }
 

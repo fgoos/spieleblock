@@ -1,6 +1,7 @@
 // Die Spieleliste. Ein neues Spiel = eigener Ordner unter src/games/<id>/ + ein Eintrag hier
 // (Anleitung: CLAUDE.md, „So kommt ein neues Spiel dazu").
 import type { Component } from 'svelte'
+import type { SymbolArt } from '../lib/SpielSymbol.svelte'
 import AnleitungK from './k/Anleitung.svelte'
 import SpielK from './k/SpielK.svelte'
 import { spielK } from './k/zustand.svelte'
@@ -17,8 +18,10 @@ export type SpielEintrag = {
   /** Anzeigename, jederzeit änderbar. */
   name: string
   untertitel: string
-  /** CSS-Farbe oder -Verlauf für den Streifen auf der Kachel. */
-  akzent: string
+  /** Symbol auf der Kachel im Startmenü (lib/SpielSymbol.svelte). */
+  symbol: SymbolArt
+  /** Wie gespielt wird, z. B. „Ein Block für alle"; steht unten auf der Kachel. */
+  spielweise: string
   komponente: Component
   /** Anleitung in eigenen Worten; öffnet sich über „?" in der Kopfzeile. */
   anleitung?: Component
@@ -37,7 +40,8 @@ export const SPIELE: readonly SpielEintrag[] = [
     id: 'k',
     name: 'Kniffel',
     untertitel: 'Fünf Würfel, 13 Kästchen',
-    akzent: '#c8553d',
+    symbol: 'wuerfel5',
+    spielweise: 'Ein Block für alle',
     komponente: SpielK,
     anleitung: AnleitungK,
     zustand: spielK,
@@ -46,7 +50,8 @@ export const SPIELE: readonly SpielEintrag[] = [
     id: 'kx',
     name: 'Kniffel Extreme',
     untertitel: 'Sechs Würfel, 22 Kästchen, Zusatzwurf-Chips',
-    akzent: '#8a3c7d',
+    symbol: 'wuerfel6',
+    spielweise: 'Ein Block für alle',
     komponente: SpielKX,
     anleitung: AnleitungKX,
     zustand: spielKX,
@@ -55,7 +60,8 @@ export const SPIELE: readonly SpielEintrag[] = [
     id: 'q',
     name: 'Qwixx',
     untertitel: 'Vier Farbreihen zum Ankreuzen',
-    akzent: 'linear-gradient(#d84a4a 0 25%, #e3b62f 25% 50%, #3f9a5a 50% 75%, #3a72c4 75%)',
+    symbol: 'reihen',
+    spielweise: 'Ein Block pro Handy',
     komponente: SpielQ,
     anleitung: AnleitungQ,
     zustand: spielQ,
