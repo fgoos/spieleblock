@@ -23,6 +23,12 @@
   const fertig = $derived(logik.istPartieFertig(partie))
   const letzter = $derived(stand.verlauf.at(-1))
   const mitChips = $derived(rw.chips > 0)
+  /** Platz je Spieler während der Partie (Gleichstand teilt sich den Platz); allein: keiner. */
+  const plaetze = $derived(
+    partie.spieler.length > 1 ? new Map(logik.endstand(partie).map((e) => [e.spieler, e.platz])) : null,
+  )
+  /** Hervorgehoben wird Platz 1 erst, wenn nicht alle gleichauf sind. */
+  const jemandVorn = $derived(plaetze !== null && [...plaetze.values()].some((p) => p > 1))
   const spalten = $derived(partie.spieler.length + 1)
   /** Mehr Spieler passen nicht nebeneinander aufs Handy (bei normaler Schrift 6): dann seitlich wischen. */
   const breit = $derived(partie.spieler.length > einstellungen.spaltenOhneWischen)
@@ -77,6 +83,7 @@
   class="block"
   class:breit
   class:mit-chips={mitChips}
+  class:mit-plaetzen={plaetze !== null}
   style:--spalten={partie.spieler.length}
   style:--feldspalte={eng ? '6.5rem' : '7.5rem'}
 >
@@ -89,12 +96,17 @@
           <!-- gleiche Zeilen wie in den Namenszellen, damit „Gesamt" neben den Punkten steht -->
           <span class="kopfname" aria-hidden="true">&nbsp;</span>
           <span class="kopfpunkte ecke-text" aria-hidden="true">Gesamt</span>
+          {#if plaetze}<span class="kopfplatz ecke-text" aria-hidden="true">Platz</span>{/if}
           {#if mitChips}<span class="chips-platz" aria-hidden="true">&nbsp;</span>{/if}
         </th>
         {#each partie.spieler as name, i (i)}
           <th scope="col" class="name" class:dran={i === dran} title={name}>
             <span class="kopfname">{name}</span>
             <span class="kopfpunkte">{logik.gesamt(partie.bloecke[i])}</span>
+            {#if plaetze}
+              {@const platz = plaetze.get(i)}
+              <span class="kopfplatz" class:vorn={platz === 1 && jemandVorn}><span class="sr-only">Platz </span>{platz}.</span>
+            {/if}
             {#if mitChips}
               {@const uebrig = logik.chipsUebrig(partie, i)}
               <span class="chips" aria-label="{uebrig} von {rw.chips} Chips übrig"
@@ -319,6 +331,12 @@
   .mit-chips thead th {
     height: 4.4rem;
   }
+  .mit-plaetzen thead th {
+    height: 4.4rem;
+  }
+  .mit-plaetzen.mit-chips thead th {
+    height: 5.2rem;
+  }
   /* Im wischbaren Block ist der Rahmen selbst der Scroll-Bereich: dort nicht nach unten versetzen. */
   .breit thead th {
     top: 0;
@@ -363,6 +381,21 @@
   }
   .ecke .kopfname {
     visibility: hidden;
+  }
+  /* Platz während der Partie, unter den Punkten; wer vorn liegt, kräftiger */
+  .kopfplatz {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--tinte-leise);
+  }
+  .kopfplatz.vorn {
+    font-weight: 800;
+    color: var(--tinte);
+  }
+  thead th.dran .kopfplatz {
+    color: inherit;
   }
   .ecke-text {
     font-size: 0.8rem;

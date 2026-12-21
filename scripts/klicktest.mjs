@@ -201,6 +201,7 @@ const HELFER = `window.__t = {
   text(sel) { return document.querySelector(sel)?.textContent.replace(/\\s+/g, ' ').trim() ?? null },
   staende() { const w = Object.fromEntries([...document.querySelectorAll('.weiter')].map(r => [r.querySelector('.name').textContent, r.querySelector('.status').textContent])); return [...document.querySelectorAll('.kachel .name')].map(n => w[n.textContent] ?? null) },
   namen() { return [...document.querySelectorAll('thead th.name .kopfname')].map(t => t.textContent) },
+  plaetze() { return [...document.querySelectorAll('thead th.name')].map(th => th.querySelector('.kopfplatz')?.textContent.replace('Platz', '').trim() ?? null) },
   klicke(sel, text) { const b = [...document.querySelectorAll(sel)].find(x => !text || x.textContent.includes(text)); if (!b) throw new Error('fehlt: ' + sel + ' ' + (text ?? '')); b.click() },
   qZelle(label) { const b = [...document.querySelectorAll('button.zahl')].find(x => { const l = x.getAttribute('aria-label'); return l === label || l.startsWith(label + ',') }); if (!b) throw new Error('Qwixx-Feld fehlt: ' + label); return b },
   tippeNamen(namen) { namen.forEach((n, i) => { const e = document.querySelector('#name-' + i); e.value = n; e.dispatchEvent(new Event('input', { bubbles: true })) }) },
@@ -233,6 +234,7 @@ async function aufstellungUndBlock(t) {
   await warte(100)
   gleich(await t.js('__t.namen()'), ['Rot', 'Blau'], 'Block mit zwei Spalten')
   gleich(await t.js('__t.dran()'), 'Rot', 'Rot ist zuerst am Zug')
+  gleich(await t.js('__t.plaetze()'), ['1.', '1.'], 'Rangliste: am Anfang teilen sich alle Platz 1')
   gleich(await t.js('document.querySelector(".rueckgaengig").disabled'), true, 'Rückgängig anfangs gesperrt')
   gleich(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, 'kein seitliches Scrollen bei 2 Spielern (390 px)')
   await t.bild('02-block-leer')
@@ -276,6 +278,7 @@ async function beispielpartie(t, ab = 0, bis = ZUEGE.length) {
     if (await t.js('!!__t.dialog()')) zugFehler++
     if (feld === 'sechser' && name === 'Blau') {
       gleich(await t.js('__t.zeile("Summe oben")'), ['63', '60'], 'Summe oben nach dem oberen Teil')
+      gleich(await t.js('[__t.zeile("Gesamt"), __t.plaetze()]'), [['98', '60'], ['1.', '2.']], 'Rangliste während der Partie: Rot vorn (98 zu 60)')
       gleich(await t.js('__t.zeile("Bonus")'), ['35', '0'], 'Bonus: Rot 35, Blau 0 (verpasst)')
       await t.js('scrollTo(0, 520)')
       await warte(50)
@@ -360,6 +363,7 @@ async function vieleUndWenigeSpieler(t) {
   await warte(80)
   gleich(await t.js('__t.dran()'), null, 'ein Spieler: keine „Am Zug"-Zeile')
   gleich(await t.js('__t.namen().length'), 1, 'ein Spieler: eine Spalte')
+  gleich(await t.js('__t.plaetze()'), [null], 'ein Spieler: kein Platz in der Kopfleiste')
   await t.js('__t.klicke(".beenden")')
   await warte(80)
   for (let i = 0; i < 7; i++) {
