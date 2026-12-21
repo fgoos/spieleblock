@@ -7,7 +7,9 @@ import { ausSpeicher as verlaufAusSpeicher, MAX_EINTRAEGE, type Verlauf } from '
 
 /** Bei jeder inkompatiblen Änderung erhöhen und das Einlesen der alten Version ergänzen. */
 export const SICHERUNG_VERSION = 1
-const KENNUNG = 'punktsieg-sicherung'
+const KENNUNG = 'spieleblock-sicherung'
+/** Sicherungen aus der App unter ihrem früheren Namen lassen sich weiter einlesen. */
+const FRUEHERE_KENNUNGEN = ['punktsieg-sicherung']
 
 export type Sicherung = { readonly spieler: Kartei; readonly verlauf: Verlauf }
 
@@ -16,7 +18,7 @@ export function erstelleSicherung(spieler: Kartei, verlauf: Verlauf, jetzt: Date
   return { art: KENNUNG, version: SICHERUNG_VERSION, erstellt: jetzt.toISOString(), spieler, verlauf }
 }
 
-/** Dateiname, z. B. punktsieg-sicherung-2026-12-21.json */
+/** Dateiname, z. B. spieleblock-sicherung-2026-12-21.json */
 export const dateiname = (jetzt: Date) =>
   `${KENNUNG}-${jetzt.getFullYear()}-${String(jetzt.getMonth() + 1).padStart(2, '0')}-${String(jetzt.getDate()).padStart(2, '0')}.json`
 
@@ -26,10 +28,11 @@ export function liesSicherung(text: string): Sicherung {
   try {
     roh = JSON.parse(text)
   } catch {
-    throw new Error('Das ist keine Sicherungsdatei von Punktsieg (kein gültiges Format).')
+    throw new Error('Das ist keine Sicherungsdatei von Spieleblock (kein gültiges Format).')
   }
-  if (typeof roh !== 'object' || roh === null || (roh as Record<string, unknown>).art !== KENNUNG) {
-    throw new Error('Das ist keine Sicherungsdatei von Punktsieg.')
+  const art = typeof roh === 'object' && roh !== null ? (roh as Record<string, unknown>).art : undefined
+  if (art !== KENNUNG && !FRUEHERE_KENNUNGEN.includes(art as string)) {
+    throw new Error('Das ist keine Sicherungsdatei von Spieleblock.')
   }
   const r = roh as Record<string, unknown>
   if (r.version !== SICHERUNG_VERSION) {

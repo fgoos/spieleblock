@@ -34,7 +34,7 @@
     // iPhone/Android: Teilen-Menü („In Dateien sichern", AirDrop, Mail); sonst Download
     if (navigator.canShare?.({ files: [datei] })) {
       try {
-        await navigator.share({ files: [datei], title: 'Punktsieg-Sicherung' })
+        await navigator.share({ files: [datei], title: 'Spieleblock-Sicherung' })
         zeige(`Sicherung erstellt (${datei.name}).`)
       } catch (e) {
         if ((e as Error).name !== 'AbortError') zeige('Teilen hat nicht geklappt. Bitte noch einmal versuchen.', true)

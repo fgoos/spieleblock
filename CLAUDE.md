@@ -1,8 +1,8 @@
-# punktsieg — Code zu Projekt 17 (PWA)
+# spieleblock — Code zu Projekt 17 (PWA)
 
 Digitaler Spielblock für Würfelspiele, gespielt mit **echten Würfeln**: Man trägt
 in der App ein, die App rechnet. Läuft als PWA auf iOS und Android, offline,
-ausgeliefert über GitHub Pages. Name: **Punktsieg** (festgelegt 2026-12-21, E13; bis dahin „Punktum").
+ausgeliefert über GitHub Pages. Name: **Spieleblock** (festgelegt 2026-12-21, E13; vorher „Punktum", dann „Punktsieg").
 
 ## Konzept, Entscheidungen & Log leben im Obsidian-Vault
 Vault-Projektordner: Projekt 17 im Obsidian-Projekte-Vault. Der Pfad steht bewusst nicht im
@@ -49,7 +49,7 @@ Einstieg: `PWA — Hub.md` (Stand, DoD, Arbeitspakete, Entscheidungen, Log).
 | `npm run build` | Produktions-Build nach `dist/` (inkl. Service Worker) |
 | `npm run verify` | check + test + build — **muss vor jedem Commit grün sein** |
 | `npm run icons` | App-Icons aus `public/favicon.svg` neu erzeugen |
-| `npm run klicktest` | bedient den Produktions-Build in headless Chrome (iPhone-Maße): Beispielpartie, Rückgängig, viele Spieler … **vor Commits mit Oberflächen-Änderungen**. Braucht Chrome (`CHROME_PFAD`), keine Pakete. Screenshots in `.klicktest/bilder/` |
+| `npm run klicktest` | bedient den Produktions-Build in headless Chrome (iPhone-Maße): Beispielpartie, Rückgängig, viele Spieler … **vor Commits mit Oberflächen-Änderungen**. Braucht Chrome (`CHROME_PFAD`), keine Pakete. Screenshots in `.klicktest/bilder/`. Abschnitte bauen aufeinander auf; neue vor `anleitungen` einhängen und die Erwartungen im Verlauf/Startmenü mitziehen |
 
 ## Aufbau
 ```
@@ -137,11 +137,11 @@ Speichern und Rangliste liegen in `src/lib/`, der Kniffel-Block in
 herausziehen, wenn ein zweites Spiel sie braucht.
 
 ## Basis-Pfad & Deploy
-Live: **https://fgoos.github.io/punktsieg/**. Jeder Push auf `main` läuft durch
+Live: **https://fgoos.github.io/spieleblock/**. Jeder Push auf `main` läuft durch
 `.github/workflows/veroeffentlichen.yml`: `npm run verify`, dann GitHub Pages.
 
 `base` kommt aus der Umgebungsvariable `BASE_PATH` (Standard `/`); der Workflow
-setzt sie aus der Pages-Konfiguration (`/punktsieg/`). Manifest-`start_url`/`scope`
+setzt sie aus der Pages-Konfiguration (`/spieleblock/`). Manifest-`start_url`/`scope`
 und der Service-Worker-Scope folgen automatisch. Die Versionsanzeige nimmt in
 GitHub Actions den Commit aus `GITHUB_SHA`. Die Actions sind auf Commit-SHAs
 gepinnt: beim Aktualisieren SHA und Versionskommentar gemeinsam ändern.
@@ -150,8 +150,9 @@ Die Content-Security-Policy steht als `<meta>` im gebauten `index.html` (Pages
 erlaubt keine eigenen Header) und lässt nur eigene Skripte zu. Keine fremden
 Skripte, Schriften oder Tracker einbinden.
 
-## Umbenennen (zuletzt 2026-12-21: Punktum → Punktsieg)
+## Umbenennen (zuletzt 2026-12-21: Punktum → Punktsieg → Spieleblock)
 `src/app-info.ts` (Name, Kurzname, Speicher-Präfix), `name` in `package.json` und
 `package-lock.json`, README, Ordner `~/Code/<name>/`, Repo-Name auf GitHub (der
 Pages-Pfad folgt über `BASE_PATH` von selbst). Folgen: neue Adresse, installierte
-Apps müssen neu installiert werden, ein neues Präfix verliert gespeicherte Partien.
+Apps müssen neu installiert werden, ein neues Präfix verliert gespeicherte Daten (vorher „Sicherung
+speichern", danach einlesen; `lib/sicherung.ts` liest auch Dateien mit früherer Kennung).

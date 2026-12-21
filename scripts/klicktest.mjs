@@ -1004,8 +1004,8 @@ async function sicherung(t) {
   const geteilt = await t.js('window.__geteilt')
   const datei = JSON.parse(geteilt.text)
   gleich(
-    [/^punktsieg-sicherung-\d{4}-\d{2}-\d{2}\.json$/.test(geteilt.name), datei.art, datei.version, datei.verlauf.length, String(datei.spieler.length)],
-    [true, 'punktsieg-sicherung', 1, 7, vorherSpieler],
+    [/^spieleblock-sicherung-\d{4}-\d{2}-\d{2}\.json$/.test(geteilt.name), datei.art, datei.version, datei.verlauf.length, String(datei.spieler.length)],
+    [true, 'spieleblock-sicherung', 1, 7, vorherSpieler],
     'Sicherung speichern: Datei mit Datum im Namen, Formatversion, 7 Partien und alle Spieler',
   )
   gleich(await t.js('__t.text(".einstellungen .meldung")'), `Sicherung erstellt (${geteilt.name}).`, '… mit Bestätigung')
@@ -1030,7 +1030,7 @@ async function sicherung(t) {
 
   await t.laden('#/einstellungen')
   gleich(await dateiEinlesen(t, geteilt.text), 'Nichts Neues: Alles aus der Sicherung war schon da.', 'Nochmal einlesen: keine doppelten Einträge')
-  gleich(await dateiEinlesen(t, '{"art":"etwas anderes"}'), 'Das ist keine Sicherungsdatei von Punktsieg.', 'Fremde Datei wird mit Meldung abgelehnt')
+  gleich(await dateiEinlesen(t, '{"art":"etwas anderes"}'), 'Das ist keine Sicherungsdatei von Spieleblock.', 'Fremde Datei wird mit Meldung abgelehnt')
 
   await t.send('Page.reload')
   await t.bereit()

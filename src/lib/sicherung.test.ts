@@ -30,15 +30,20 @@ describe('Sicherung schreiben und lesen', () => {
     expect(JSON.parse(text).version).toBe(SICHERUNG_VERSION)
   })
 
+  it('Sicherungen aus der App unter ihrem früheren Namen (Punktsieg) lassen sich einlesen', () => {
+    const alt = { ...erstelleSicherung(handyA.spieler, handyA.verlauf, new Date(2026, 11, 21)), art: 'punktsieg-sicherung' }
+    expect(liesSicherung(JSON.stringify(alt))).toEqual(handyA)
+  })
+
   it('Dateiname mit Datum', () => {
-    expect(dateiname(new Date(2026, 0, 5))).toBe('punktsieg-sicherung-2026-01-05.json')
+    expect(dateiname(new Date(2026, 0, 5))).toBe('spieleblock-sicherung-2026-01-05.json')
   })
 
   it('fremde, kaputte oder zu neue Dateien werden mit verständlicher Meldung abgelehnt', () => {
     expect(() => liesSicherung('kein json')).toThrow('keine Sicherungsdatei')
     expect(() => liesSicherung('{"art":"etwas anderes"}')).toThrow('keine Sicherungsdatei')
-    expect(() => liesSicherung('{"art":"punktsieg-sicherung","version":99}')).toThrow('anderen App-Version')
-    expect(() => liesSicherung('{"art":"punktsieg-sicherung","version":1,"spieler":"x","verlauf":[]}')).toThrow('beschädigt')
+    expect(() => liesSicherung('{"art":"spieleblock-sicherung","version":99}')).toThrow('anderen App-Version')
+    expect(() => liesSicherung('{"art":"spieleblock-sicherung","version":1,"spieler":"x","verlauf":[]}')).toThrow('beschädigt')
   })
 })
 
