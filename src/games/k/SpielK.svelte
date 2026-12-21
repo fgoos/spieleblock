@@ -4,5 +4,5 @@
   import { spielK } from './zustand.svelte'
 </script>
 
-<!-- Akzentfarbe wie die Kachel im Startmenü (games/index.ts) -->
-<Spiel zustand={spielK} akzent="#c8553d" akzentHell="rgb(200 85 61 / 0.12)" />
+<!-- Akzentfarbe des Spiels (Spalte am Zug); als Schrift ≥ 4,5 : 1 auf hellem Grund (Klicktest) -->
+<Spiel zustand={spielK} akzent="#b5472f" akzentHell="rgb(181 71 47 / 0.12)" />

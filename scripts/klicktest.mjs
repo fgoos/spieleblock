@@ -427,7 +427,7 @@ async function kniffelExtreme(t) {
   await t.js('__t.tippeNamen(["Rot", "Blau"])')
   await t.js('__t.klicke(".los")')
   await warte(100)
-  gleich(await t.js('document.querySelectorAll("tbody tr:not(.summe)").length'), 22, '22 Kästchen')
+  gleich(await t.js('document.querySelectorAll("tbody tr:not(.summe):not(.teil)").length'), 22, '22 Kästchen')
   gleich(await t.js('__t.text("tbody tr.summe th small")'), 'ab 73', 'Bonus ab 73')
   gleich(await chipsImKopf(t), ['●●●', '●●●'], 'jeder startet mit 3 Chips')
   gleich(await t.js('__t.text(".chip-knopf")'), 'Zusatzwurf-Chip einsetzen noch 3', 'Chip-Knopf beim Spieler am Zug')
@@ -780,6 +780,30 @@ async function einstellungenTest(t) {
     }
   }
   gleich(zuWenig, [], `Kontrast ≥ 4,5 : 1 für alle ${HAUPTFARBEN.length} Hauptfarben in Hell und Dunkel`)
+
+  // Spielfarben der Würfelblöcke: als Schrift (Name am Zug, Summen) auf Karte und Papier, und
+  // weiße Schrift auf der Fläche (Spaltenkopf am Zug). Der Browser rechnet color-mix aus; ein
+  // Pixel auf einer Leinwand macht daraus Hex.
+  const spielZuWenig = []
+  for (const schema of ['hell', 'dunkel']) {
+    for (const id of ['k', 'kx']) {
+      await ladeMit(t, { farbschema: schema }, '#/' + id)
+      const v = await t.js(`(() => {
+        const p = document.createElement('span'); p.style.color = 'var(--akzent-schrift)'; p.style.backgroundColor = 'var(--akzent)'
+        document.querySelector('.spiel').append(p)
+        const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+        const hex = (farbe) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = farbe; cv.fillRect(0, 0, 1, 1)
+          return '#' + [...cv.getImageData(0, 0, 1, 1).data.slice(0, 3)].map(n => n.toString(16).padStart(2, '0')).join('') }
+        const s = getComputedStyle(p), r = getComputedStyle(document.documentElement)
+        const aus = { schrift: hex(s.color), flaeche: hex(s.backgroundColor), karte: hex(r.getPropertyValue('--karte').trim()), papier: hex(r.getPropertyValue('--papier').trim()) }
+        p.remove(); return aus })()`)
+      for (const [a, b, was] of [[v.schrift, v.karte, 'Schrift auf Karte'], [v.schrift, v.papier, 'Schrift auf Papier'], ['#ffffff', v.flaeche, 'Weiß auf Fläche']]) {
+        const k = kontrast(a, b)
+        if (!(k >= 4.5)) spielZuWenig.push(`${schema}/${id}: ${was} ${a} auf ${b} = ${k.toFixed(2)}`)
+      }
+    }
+  }
+  gleich(spielZuWenig, [], 'Spielfarben Kniffel und Kniffel Extreme ≥ 4,5 : 1 in Hell und Dunkel')
 
   // Bilder zum Anschauen: Startmenü hell und Einstellungen dunkel, je Hauptfarbe
   for (const farbe of HAUPTFARBEN) {

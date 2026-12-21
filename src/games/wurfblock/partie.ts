@@ -88,13 +88,17 @@ export function partieLogik<F extends string>(rw: Regelwerk<F>) {
     return wer
   }
 
-  /** Für die Kachel im Startmenü, z. B. „Runde 7 von 13 · Blau ist dran". */
+  /** Laufende Runde (1 bis Zahl der Kästchen); `null`, wenn die Partie fertig ist. */
+  const runde = (p: Partie<F>): number | null =>
+    istPartieFertig(p) ? null : Math.min(...p.bloecke.map(block.belegt)) + 1
+
+  /** Für „Weiterspielen" im Startmenü, z. B. „Runde 7 von 13 · Blau ist dran". */
   function kurzstatus(p: Partie<F>): string {
     const wer = amZug(p)
-    if (wer === null) return 'Partie beendet · Endstand ansehen'
-    const runde = Math.min(...p.bloecke.map(block.belegt)) + 1
+    const r = runde(p)
+    if (wer === null || r === null) return 'Partie beendet · Endstand ansehen'
     const dran = p.spieler.length > 1 ? ` · ${p.spieler[wer]} ist dran` : ''
-    return `Runde ${runde} von ${rw.felder.length}${dran}`
+    return `Runde ${r} von ${rw.felder.length}${dran}`
   }
 
   /** Rangliste nach Gesamtpunkten; bei Gleichstand teilen sich Spieler den Platz. */
@@ -156,6 +160,7 @@ export function partieLogik<F extends string>(rw: Regelwerk<F>) {
     setzeWert,
     istPartieFertig,
     amZug,
+    runde,
     kurzstatus,
     endstand,
     chipsUebrig,

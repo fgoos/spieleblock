@@ -37,7 +37,8 @@ Einstieg: `PWA — Hub.md` (Stand, DoD, Arbeitspakete, Entscheidungen, Log).
   `--akzent-schrift`. Look „Glas & Karten" (E21): Inhalte auf `--karte`, runde Knöpfe mit der
   Klasse `glasknopf`. Maße in `rem`, nicht `px`, sonst wachsen sie mit der Textgröße
   (Einstellungen) nicht mit. Der Klicktest prüft alle drei Textgrößen auf 360 px und den
-  Kontrast jeder Hauptfarbe in Hell und Dunkel (≥ 4,5 : 1).
+  Kontrast jeder Hauptfarbe und der Spielfarben (Kniffel, Kniffel Extreme) in Hell und Dunkel
+  (≥ 4,5 : 1).
 
 ## Befehle
 | Befehl | Zweck |

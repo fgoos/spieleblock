@@ -5,7 +5,7 @@ import { bonus, type FeldId, gesamt, KNIFFEL, summeOben, summeUnten } from '../k
 import { bereinigeName, MAX_SPIELER, partieLogik, type Spielstand } from './partie'
 
 type SpielstandK = Spielstand<FeldId>
-const { aendere, amZug, endstand, istPartieFertig, kurzstatus, neuePartie, rueckgaengig, setzeWert, starte } =
+const { aendere, amZug, endstand, istPartieFertig, kurzstatus, neuePartie, rueckgaengig, runde, setzeWert, starte } =
   partieLogik(KNIFFEL)
 
 describe('Neue Partie', () => {
@@ -90,6 +90,18 @@ describe('Kurzstatus für das Startmenü', () => {
     expect(kurzstatus(p)).toBe('Runde 1 von 13 · Blau ist dran')
     p = setzeWert(p, 1, 'chance', 20)
     expect(kurzstatus(p)).toBe('Runde 2 von 13 · Rot ist dran')
+  })
+
+  it('Runde zählt erst weiter, wenn alle eingetragen haben; fertig = null', () => {
+    let p = neuePartie(['Rot', 'Blau'])
+    expect(runde(p)).toBe(1)
+    p = setzeWert(p, 0, 'chance', 20)
+    expect(runde(p)).toBe(1)
+    p = setzeWert(p, 1, 'chance', 20)
+    expect(runde(p)).toBe(2)
+    let allein = neuePartie(['Rot'])
+    for (const [feld, wert] of SPIELER_1) allein = setzeWert(allein, 0, feld, wert)
+    expect(runde(allein)).toBeNull()
   })
 
   it('allein ohne „ist dran"; am Ende der Hinweis auf den Endstand', () => {
